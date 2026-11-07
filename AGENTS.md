@@ -14,3 +14,5 @@ Use the uploaded transparent Ludu King crest as the single source for app brandi
 Keep dashboard swipe recognition separate from data logic and exclude charts, controls, vertical scrolling and browser edges to prevent accidental navigation.
 Use AnimatedNumber for count-up presentation only; calculations always use unanimated source values.
 Player participation switches update only is_irregular through the authenticated client; existing admin-only RLS enforces access and preserves history.
+
+Read accounting and result lists with fetchAllRows and a unique stable order so the Data API row cap never truncates matches, fines, dues or rankings.

@@ -12,6 +12,7 @@ import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { computeDues } from "@/lib/dues";
 import { z } from "zod";
+import { fetchAllRows } from "@/lib/fetch-all-rows";
 
 const paymentSearchSchema = z.object({
   editId: z.string().optional(),
@@ -58,11 +59,15 @@ function AddPayment() {
   useEffect(() => {
     async function load() {
       const [pRes, mRes, mrRes, payRes] = await Promise.all([
-        supabase.from("players").select("*"),
-        supabase.from("matches").select("id, match_date"),
-        supabase.from("match_results").select("*"),
-        supabase.from("payments").select("*"),
+        fetchAllRows((from, to) => supabase.from("players").select("*").order("id").range(from, to)),
+        fetchAllRows((from, to) => supabase.from("matches").select("id, match_date").order("id").range(from, to)),
+        fetchAllRows((from, to) => supabase.from("match_results").select("*").order("id").range(from, to)),
+        fetchAllRows((from, to) => supabase.from("payments").select("*").order("id").range(from, to)),
       ]);
+      if ([pRes, mRes, mrRes, payRes].some(result => result.error)) {
+        toast.error("Could not load complete records. Please reload to retry.");
+        return;
+      }
       setPlayers(pRes.data || []);
       setMatches(mRes.data || []);
       setMatchResults(mrRes.data || []);

@@ -7,6 +7,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { PlayerAvatar } from "@/components/ludu/PlayerAvatar";
 import { PositionBadge, type Position } from "@/components/ludu/PositionBadge";
 import { POSITION_POINTS } from "@/lib/ranking";
+import { fetchAllRows } from "@/lib/fetch-all-rows";
+import { toast } from "sonner";
 
 export const Route = createFileRoute("/player/$playerId")({
   head: () => ({
@@ -39,9 +41,13 @@ function PlayerProfile() {
     (async () => {
       const [p, r, pay] = await Promise.all([
         supabase.from("players").select("*").eq("id", playerId).maybeSingle(),
-        supabase.from("match_results").select("*, matches(match_date)").eq("player_id", playerId),
-        supabase.from("payments").select("*").eq("player_id", playerId),
+        fetchAllRows((from, to) => supabase.from("match_results").select("*, matches(match_date)").eq("player_id", playerId).order("id").range(from, to)),
+        fetchAllRows((from, to) => supabase.from("payments").select("*").eq("player_id", playerId).order("id").range(from, to)),
       ]);
+      if (p.error || r.error || pay.error) {
+        toast.error("Could not load complete records. Please reload to retry.");
+        return;
+      }
       setPlayer(p.data);
       setResults(r.data ?? []);
       setPayments(pay.data ?? []);

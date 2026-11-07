@@ -32,6 +32,7 @@ import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { useIsAdmin } from "@/hooks/useIsAdmin";
+import { fetchAllRows } from "@/lib/fetch-all-rows";
 
 export const Route = createFileRoute("/history")({
   head: () => ({
@@ -72,11 +73,17 @@ function HistoryPage() {
   const fetchData = async () => {
     setLoading(true);
     const [pRes, mRes, eRes, payRes] = await Promise.all([
-      supabase.from("players").select("*"),
-      supabase.from("matches").select("*, match_results(*, players(*))").order("match_date", { ascending: false }),
-      supabase.from("expenses").select("*").order("expense_date", { ascending: false }),
-      supabase.from("payments").select("*, players(*)").order("paid_date", { ascending: false })
+      fetchAllRows((from, to) => supabase.from("players").select("*").order("id").range(from, to)),
+      fetchAllRows((from, to) => supabase.from("matches").select("*, match_results(*, players(*))").order("match_date", { ascending: false }).order("id").range(from, to)),
+      fetchAllRows((from, to) => supabase.from("expenses").select("*").order("expense_date", { ascending: false }).order("id").range(from, to)),
+      fetchAllRows((from, to) => supabase.from("payments").select("*, players(*)").order("paid_date", { ascending: false }).order("id").range(from, to))
     ]);
+
+    if ([pRes, mRes, eRes, payRes].some(result => result.error)) {
+      toast.error("Could not load complete records. Please reload to retry.");
+      setLoading(false);
+      return;
+    }
 
     setPlayers(pRes.data || []);
     setMatches(mRes.data || []);
