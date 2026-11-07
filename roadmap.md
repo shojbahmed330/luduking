@@ -1,8 +1,8 @@
 # Roadmap — UI উন্নতি (Oct 2026)
 
 ## Match visibility repair
-- [ ] Load complete result and accounting lists beyond the 1,000-row response cap.
-- [ ] Verify existing November matches, fines, dues and ranking without modifying records.
+- [x] Load complete result and accounting lists beyond the 1,000-row response cap.
+- [x] Verify existing November matches, fines, dues and ranking without modifying records.
 
 ## Done
 - [x] Ranking 30% participation
