@@ -9,6 +9,7 @@ import { toast } from "sonner";
 import { motion, AnimatePresence } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { z } from "zod";
+import { fetchAllRows } from "@/lib/fetch-all-rows";
 
 const expenseSearchSchema = z.object({
   editId: z.string().optional(),
@@ -39,17 +40,19 @@ function AddExpense() {
 
   useEffect(() => {
     async function fetchBalance() {
-      // Get total fines
-      const { data: finesData } = await supabase
-        .from("match_results")
-        .select("fine_amount");
+      const [finesResponse, expensesResponse] = await Promise.all([
+        fetchAllRows((from, to) => supabase.from("match_results").select("fine_amount").order("id").range(from, to)),
+        fetchAllRows((from, to) => supabase.from("expenses").select("amount").order("id").range(from, to)),
+      ]);
+      if (finesResponse.error || expensesResponse.error) {
+        toast.error("Could not load complete records. Please reload to retry.");
+        return;
+      }
+      const finesData = finesResponse.data;
       
       const totalFines = (finesData || []).reduce((acc, curr) => acc + (curr.fine_amount || 0), 0);
 
-      // Get total expenses
-      const { data: expensesData } = await supabase
-        .from("expenses")
-        .select("amount");
+      const expensesData = expensesResponse.data;
       
       const totalExpenses = (expensesData || []).reduce((acc, curr) => acc + (curr.amount || 0), 0);
 

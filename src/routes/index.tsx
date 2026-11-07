@@ -50,6 +50,8 @@ import { computeRanking, getBestPlayer, POSITION_POINTS, MIN_MATCH_RATIO } from 
 import { useDashboardSwipe } from "@/hooks/useDashboardSwipe";
 import { type DashboardTab } from "@/lib/dashboard-swipe";
 import { AnimatedNumber } from "@/components/ludu/AnimatedNumber";
+import { fetchAllRows } from "@/lib/fetch-all-rows";
+import { toast } from "sonner";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -100,12 +102,18 @@ function Dashboard() {
   useEffect(() => {
     async function fetchData() {
       const [pRes, mRes, mrRes, eRes, payRes] = await Promise.all([
-        supabase.from("players").select("*"),
-        supabase.from("matches").select("*"),
-        supabase.from("match_results").select("*"),
-        supabase.from("expenses").select("*"),
-        supabase.from("payments").select("*")
+        fetchAllRows((from, to) => supabase.from("players").select("*").order("id").range(from, to)),
+        fetchAllRows((from, to) => supabase.from("matches").select("*").order("id").range(from, to)),
+        fetchAllRows((from, to) => supabase.from("match_results").select("*").order("id").range(from, to)),
+        fetchAllRows((from, to) => supabase.from("expenses").select("*").order("id").range(from, to)),
+        fetchAllRows((from, to) => supabase.from("payments").select("*").order("id").range(from, to))
       ]);
+
+      if ([pRes, mRes, mrRes, eRes, payRes].some(result => result.error)) {
+        toast.error("Could not load complete records. Please reload to retry.");
+        setLoading(false);
+        return;
+      }
 
       setPlayers(pRes.data || []);
       setMatches(mRes.data || []);

@@ -8,6 +8,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { PlayerAvatar } from "@/components/ludu/PlayerAvatar";
 import { useIsAdmin } from "@/hooks/useIsAdmin";
 import { Switch } from "@/components/ui/switch";
+import { fetchAllRows } from "@/lib/fetch-all-rows";
 
 export const Route = createFileRoute("/players")({
   head: () => ({
@@ -54,10 +55,17 @@ function PlayersPage() {
   };
 
   const load = async () => {
-    const [{ data: playerData }, { data: resultData }] = await Promise.all([
-      supabase.from("players").select("*").order("created_at", { ascending: true }),
-      supabase.from("match_results").select("player_id, fine_amount"),
+    const [playerResponse, resultResponse] = await Promise.all([
+      fetchAllRows((from, to) => supabase.from("players").select("*").order("created_at", { ascending: true }).order("id").range(from, to)),
+      fetchAllRows((from, to) => supabase.from("match_results").select("player_id, fine_amount").order("id").range(from, to)),
     ]);
+    if (playerResponse.error || resultResponse.error) {
+      toast.error("Could not load complete records. Please reload to retry.");
+      setLoading(false);
+      return;
+    }
+    const playerData = playerResponse.data;
+    const resultData = resultResponse.data;
 
     const map: Record<string, Stat> = {};
     (resultData || []).forEach((r) => {
