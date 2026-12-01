@@ -46,6 +46,8 @@ import { Calendar as CalendarUI } from "@/components/ui/calendar";
 import { Card, CardContent } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 import { computeDues, type DuePayment } from "@/lib/dues";
+// Player Ranking is turned off for now. Set to true to bring it back everywhere.
+const SHOW_PLAYER_RANKING = false;
 import { computeRanking, getBestPlayer, POSITION_POINTS, MIN_MATCH_RATIO } from "@/lib/ranking";
 import { useDashboardSwipe } from "@/hooks/useDashboardSwipe";
 import { type DashboardTab } from "@/lib/dashboard-swipe";
@@ -350,7 +352,7 @@ function Dashboard() {
     [players, filteredData],
   );
 
-  const bestPlayer = useMemo(() => getBestPlayer(playerRankings), [playerRankings]);
+  const bestPlayer = useMemo(() => (SHOW_PLAYER_RANKING ? getBestPlayer(playerRankings) : null), [playerRankings]);
 
   // Champion announcement: confetti burst whenever a new best player appears for the selected period
   const celebratedRef = useRef<string | null>(null);
@@ -552,15 +554,17 @@ function Dashboard() {
               const isCurrent = !selectedDate && selectedMonth === format(now, "MMMM yyyy");
               const daysLeft = endOfMonth(now).getDate() - now.getDate();
               return (
-                <div className="grid grid-cols-3 gap-2 rounded-3xl border-2 border-muted bg-card p-3 card-shadow text-center">
+                <div className={cn("grid gap-2 rounded-3xl border-2 border-muted bg-card p-3 card-shadow text-center", SHOW_PLAYER_RANKING ? "grid-cols-3" : "grid-cols-2")}>
                   <div>
                     <p className="text-lg font-black text-foreground"><AnimatedNumber value={periodStats.matchCount} /></p>
                     <p className="text-[9px] font-black uppercase tracking-widest text-muted-foreground">Matches</p>
                   </div>
+                  {SHOW_PLAYER_RANKING && (
                   <div className="min-w-0 border-x border-muted">
                     <p className="text-sm font-black text-ludu-gold truncate px-1 leading-7">{bestPlayer ? `👑 ${bestPlayer.name}` : "—"}</p>
                     <p className="text-[9px] font-black uppercase tracking-widest text-muted-foreground">Leader</p>
                   </div>
+                  )}
                   <div>
                     <p className="text-lg font-black text-foreground">{isCurrent ? daysLeft : "—"}</p>
                     <p className="text-[9px] font-black uppercase tracking-widest text-muted-foreground">Days Left</p>
@@ -1252,7 +1256,8 @@ function Dashboard() {
               </div>
             </div>
 
-            {/* Player Ranking Section */}
+            {/* Player Ranking Section — hidden while SHOW_PLAYER_RANKING is false */}
+            {SHOW_PLAYER_RANKING && (
             <div className="space-y-4">
               <h3 className="text-xs font-black text-muted-foreground uppercase tracking-widest px-1">Player Ranking</h3>
 
@@ -1380,6 +1385,7 @@ function Dashboard() {
                 </div>
               </details>
             </div>
+            )}
           </motion.div>
         )}
       </div>
