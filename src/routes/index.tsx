@@ -46,8 +46,8 @@ import { Calendar as CalendarUI } from "@/components/ui/calendar";
 import { Card, CardContent } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 import { computeDues, type DuePayment } from "@/lib/dues";
-// Player Ranking is turned off for now. Set to true to bring it back everywhere.
-const SHOW_PLAYER_RANKING = false;
+// Keep the original ranking system available; set to false to hide it everywhere.
+const SHOW_PLAYER_RANKING = true;
 import { computeRanking, getBestPlayer, POSITION_POINTS, MIN_MATCH_RATIO } from "@/lib/ranking";
 import { useDashboardSwipe } from "@/hooks/useDashboardSwipe";
 import { type DashboardTab } from "@/lib/dashboard-swipe";
@@ -1256,7 +1256,7 @@ function Dashboard() {
               </div>
             </div>
 
-            {/* Player Ranking Section — hidden while SHOW_PLAYER_RANKING is false */}
+            {/* Player Ranking Section — controlled by SHOW_PLAYER_RANKING */}
             {SHOW_PLAYER_RANKING && (
             <div className="space-y-4">
               <h3 className="text-xs font-black text-muted-foreground uppercase tracking-widest px-1">Player Ranking</h3>
