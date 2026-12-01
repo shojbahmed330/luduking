@@ -25,6 +25,7 @@ export type Database = {
           updated_by_name: string | null
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           amount: number
           created_at?: string
@@ -56,6 +57,7 @@ export type Database = {
           player_id: string
           position: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           fine_amount?: number
@@ -98,6 +100,7 @@ export type Database = {
           updated_by_name: string | null
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by_name?: string | null
@@ -128,6 +131,7 @@ export type Database = {
           updated_at: string
           updated_by_name: string | null
         }
+        ComputedFields: never
         Insert: {
           amount: number
           created_at?: string
@@ -168,6 +172,7 @@ export type Database = {
           is_irregular: boolean
           name: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -189,7 +194,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      is_group_admin: { Args: never; Returns: boolean }
+      is_group_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
     }
     Enums: {
       [_ in never]: never
