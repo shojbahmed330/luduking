@@ -48,6 +48,22 @@ export type Database = {
         }
         Relationships: []
       }
+      group_members: {
+        Row: {
+          created_at: string
+          email: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          email: string
+        }
+        Update: {
+          created_at?: string
+          email?: string
+        }
+        Relationships: []
+      }
       match_results: {
         Row: {
           created_at: string
@@ -195,6 +211,7 @@ export type Database = {
     }
     Functions: {
       is_group_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
+      is_group_member: { Args: Record<PropertyKey, never>; Returns: boolean }
     }
     Enums: {
       [_ in never]: never

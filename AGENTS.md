@@ -16,3 +16,5 @@ Use AnimatedNumber for count-up presentation only; calculations always use unani
 Player participation switches update only is_irregular through the authenticated client; existing admin-only RLS enforces access and preserves history.
 
 Read accounting and result lists with fetchAllRows and a unique stable order so the Data API row cap never truncates matches, fines, dues or rankings.
+
+- Matches, results, expenses and payments are readable/insertable only by emails in public.group_members (is_group_member()); why: magic-link sign-in lets any email create an account.

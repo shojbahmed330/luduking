@@ -22,6 +22,13 @@
       "when": 1790971399353,
       "tag": "0002_cascade_player_delete",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796122715856,
+      "tag": "0003_migration",
+      "breakpoints": true
     }
   ]
 }
