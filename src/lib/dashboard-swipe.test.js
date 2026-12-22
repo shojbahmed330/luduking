@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { swipeDestination } from "./dashboard-swipe";
-import { computeRanking } from "./ranking";
+import { computeRanking, getRequiredMatches } from "./ranking";
 
 describe("dashboard navigation", () => {
   test("horizontal swipes change only the adjacent tab", () => {
@@ -15,14 +15,35 @@ describe("dashboard navigation", () => {
   });
 });
 
-test("regular status restores ranking without changing match records or the 30% rule", () => {
-  const results = [{ player_id: "sumon", position: 1 }, { player_id: "sumon", position: 2 }, { player_id: "sumon", position: 3 }];
+test("ranking eligibility requires at least 35% of period matches", () => {
+  expect(getRequiredMatches(10)).toBe(4);
+  expect(getRequiredMatches(20)).toBe(7);
+  const threeOfTen = computeRanking(
+    [{ id: "sumon", name: "Sumon", is_irregular: false }],
+    [
+      { player_id: "sumon", position: 1 },
+      { player_id: "sumon", position: 1 },
+      { player_id: "sumon", position: 1 },
+    ],
+    10,
+  )[0];
+  expect(threeOfTen?.eligible).toBe(false);
+  expect(threeOfTen?.requiredMatches).toBe(4);
+});
+
+test("regular status restores ranking without changing match records or the 35% rule", () => {
+  const results = [
+    { player_id: "sumon", position: 1 },
+    { player_id: "sumon", position: 2 },
+    { player_id: "sumon", position: 3 },
+    { player_id: "sumon", position: 1 },
+  ];
   const original = JSON.stringify(results);
   const regular = computeRanking([{ id: "sumon", name: "Sumon", is_irregular: false }], results, 10)[0];
   const irregular = computeRanking([{ id: "sumon", name: "Sumon", is_irregular: true }], results, 10)[0];
   expect(regular?.eligible).toBe(true);
-  expect(regular?.avgPoints).toBe(3);
+  expect(regular?.avgPoints).toBe(3.25);
   expect(irregular?.eligible).toBe(false);
-  expect(irregular?.totalPoints).toBe(9);
+  expect(irregular?.totalPoints).toBe(13);
   expect(JSON.stringify(results)).toBe(original);
 });
