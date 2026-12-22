@@ -48,7 +48,7 @@ import { cn } from "@/lib/utils";
 import { computeDues, type DuePayment } from "@/lib/dues";
 // Keep the original ranking system available; set to false to hide it everywhere.
 const SHOW_PLAYER_RANKING = true;
-import { computeRanking, getBestPlayer, POSITION_POINTS, MIN_MATCH_RATIO } from "@/lib/ranking";
+import { computeRanking, getBestPlayer, POSITION_POINTS } from "@/lib/ranking";
 import { useDashboardSwipe } from "@/hooks/useDashboardSwipe";
 import { type DashboardTab } from "@/lib/dashboard-swipe";
 import { AnimatedNumber } from "@/components/ludu/AnimatedNumber";
@@ -1380,7 +1380,7 @@ function Dashboard() {
                     ))}
                   </div>
                   <p className="text-[10px] font-bold text-muted-foreground leading-relaxed">
-                    Score = মোট পয়েন্ট ÷ মোট ম্যাচ। Best Player ক্রাউন ও স্কোর পেতে এই সময়ের মোট ম্যাচের কমপক্ষে {Math.round(MIN_MATCH_RATIO * 100)}% খেলতে হবে — কম খেললে নাম তালিকার নিচে থাকবে, স্কোর দেখাবে না। প্রতি মাসের ১ তারিখ থেকে হিসাব নতুন করে শুরু হয় — মাস ফিল্টার বদলে সেই মাসের best দেখুন।
+                    Score = মোট পয়েন্ট ÷ মোট ম্যাচ। Best Player ক্রাউন ও স্কোর পেতে পর্যাপ্ত ম্যাচ খেলতে হবে — কম খেললে নাম তালিকার নিচে থাকবে, স্কোর দেখাবে না। প্রতি মাসের ১ তারিখ থেকে হিসাব নতুন করে শুরু হয় — মাস ফিল্টার বদলে সেই মাসের best দেখুন।
                   </p>
                 </div>
               </details>
