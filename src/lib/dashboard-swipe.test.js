@@ -15,9 +15,10 @@ describe("dashboard navigation", () => {
   });
 });
 
-test("ranking eligibility requires at least 35% of period matches", () => {
+test("ranking eligibility requires at least 32% of period matches", () => {
   expect(getRequiredMatches(10)).toBe(4);
-  expect(getRequiredMatches(20)).toBe(7);
+  expect(getRequiredMatches(25)).toBe(8);
+  expect(getRequiredMatches(100)).toBe(32);
   const threeOfTen = computeRanking(
     [{ id: "sumon", name: "Sumon", is_irregular: false }],
     [
@@ -31,7 +32,7 @@ test("ranking eligibility requires at least 35% of period matches", () => {
   expect(threeOfTen?.requiredMatches).toBe(4);
 });
 
-test("regular status restores ranking without changing match records or the 35% rule", () => {
+test("regular status restores ranking without changing match records or the 32% rule", () => {
   const results = [
     { player_id: "sumon", position: 1 },
     { player_id: "sumon", position: 2 },
