@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useState, useEffect, useMemo, useRef } from "react";
-import brandLogo from "@/assets/ludu-king-logo.png";
+import { useState, useEffect, useMemo, useRef, useCallback, useTransition, memo, lazy, Suspense } from "react";
+import brandLogo from "@/assets/ludu-king-logo.webp";
 import { fireChampionConfetti } from "@/lib/confetti";
 import { motion } from "framer-motion";
 import { format, parseISO, startOfMonth, endOfMonth, isWithinInterval, isSameDay, subMonths, eachMonthOfInterval } from "date-fns";
@@ -24,19 +24,6 @@ import {
   ArrowRight,
   HandCoins
 } from "lucide-react";
-import { 
-  LineChart, 
-  Line, 
-  XAxis, 
-  YAxis, 
-  CartesianGrid, 
-  Tooltip, 
-  ResponsiveContainer,
-  BarChart,
-  Bar,
-  Legend
-} from "recharts";
-import { supabase } from "@/integrations/supabase/client";
 import { StatCard } from "@/components/ludu/StatCard";
 import { PositionBadge } from "@/components/ludu/PositionBadge";
 import { PlayerAvatar } from "@/components/ludu/PlayerAvatar";
@@ -45,14 +32,101 @@ import { BottomDrawer } from "@/components/ludu/BottomDrawer";
 import { Calendar as CalendarUI } from "@/components/ui/calendar";
 import { Card, CardContent } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
-import { computeDues, type DuePayment } from "@/lib/dues";
+import { computeDues } from "@/lib/dues";
 // Keep the original ranking system available; set to false to hide it everywhere.
 const SHOW_PLAYER_RANKING = true;
 import { computeRanking, getBestPlayer, POSITION_POINTS } from "@/lib/ranking";
 import { useDashboardSwipe } from "@/hooks/useDashboardSwipe";
 import { type DashboardTab } from "@/lib/dashboard-swipe";
 import { AnimatedNumber } from "@/components/ludu/AnimatedNumber";
-import { fetchAllRows } from "@/lib/fetch-all-rows";
+import {
+  getCachedDashboardData,
+  loadDashboardData,
+  type Player,
+  type Match,
+  type MatchResult,
+  type Payment,
+  type Expense,
+} from "@/lib/dashboard-data";
+
+const WinsChart = lazy(() => import("@/components/ludu/WinsChart"));
+
+const MATCHES_PER_STEP = 30;
+
+const TAB_ITEMS: { id: DashboardTab; label: string; icon: typeof LayoutDashboard }[] = [
+  { id: "overview", label: "Overview", icon: LayoutDashboard },
+  { id: "matches", label: "Matches", icon: Dice5 },
+  { id: "leaderboard", label: "Stats", icon: Trophy },
+  { id: "money", label: "Money", icon: Users },
+  { id: "chanasta", label: "Tea", icon: Coffee },
+  { id: "dues", label: "Due", icon: HandCoins },
+  { id: "analytics", label: "Insights", icon: TrendingUp },
+];
+
+/** The tab bar answers a tap at once; the heavier tab content follows without blocking it. */
+const DashboardTabBar = memo(function DashboardTabBar({
+  active,
+  onChange,
+}: {
+  active: DashboardTab;
+  onChange: (tab: DashboardTab) => void;
+}) {
+  const [shown, setShown] = useState(active);
+  const barRef = useRef<HTMLDivElement>(null);
+  useEffect(() => setShown(active), [active]);
+  useEffect(() => {
+    barRef.current?.querySelector(`[data-tab="${shown}"]`)?.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "auto" });
+  }, [shown]);
+  return (
+    <div ref={barRef} className="relative flex p-1 bg-muted/30 rounded-2xl shrink-0 overflow-x-auto no-scrollbar" role="tablist" aria-label="Dashboard sections">
+      <div
+        className="absolute h-[calc(100%-8px)] bg-card rounded-xl shadow-sm ring-1 ring-white/10 transition-all duration-300 ease-out z-0"
+        style={{
+          width: `calc(14.28% - 2px)`,
+          left: `calc(${TAB_ITEMS.findIndex((tab) => tab.id === shown) * 14.28}% + 4px)`,
+        }}
+      />
+      {TAB_ITEMS.map((tab) => (
+        <button
+          key={tab.id}
+          data-tab={tab.id}
+          role="tab"
+          aria-selected={shown === tab.id}
+          aria-controls="dashboard-panel"
+          onClick={() => {
+            setShown(tab.id);
+            onChange(tab.id);
+          }}
+          className={cn(
+            "relative z-10 flex-1 min-w-[60px] flex flex-col items-center justify-center gap-1 px-1 py-2.5 rounded-xl text-[10px] font-black transition-all active-scale",
+            shown === tab.id ? "text-ludu-gold" : "text-muted-foreground hover:bg-card/30",
+          )}
+        >
+          <tab.icon className={cn("h-4 w-4", shown === tab.id ? "text-ludu-gold" : "text-muted-foreground")} />
+          {tab.label}
+        </button>
+      ))}
+    </div>
+  );
+});
+
+/** Asks for the next batch of a long list when the reader scrolls near its end. */
+function LoadMoreSentinel({ onVisible }: { onVisible: () => void }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const node = ref.current;
+    if (!node) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) onVisible();
+      },
+      { rootMargin: "800px 0px" },
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [onVisible]);
+  return <div ref={ref} className="py-3 text-center text-[10px] font-black uppercase tracking-widest text-muted-foreground">Loading more…</div>;
+}
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/")({
@@ -73,66 +147,70 @@ export const Route = createFileRoute("/")({
   component: Dashboard,
 });
 
-type Player = { id: string; name: string; is_irregular?: boolean | null };
-type Match = { id: string; match_date: string; created_by_name: string | null };
-type MatchResult = { match_id: string; player_id: string; position: number; fine_amount: number };
-type Payment = DuePayment;
-type Expense = { amount: number; expense_date: string; note: string | null; created_by_name: string | null };
-
 function Dashboard() {
-  const [players, setPlayers] = useState<Player[]>([]);
-  const [matches, setMatches] = useState<Match[]>([]);
-  const [matchResults, setMatchResults] = useState<MatchResult[]>([]);
-  const [expenses, setExpenses] = useState<Expense[]>([]);
-  const [payments, setPayments] = useState<Payment[]>([]);
+  const [initial] = useState(getCachedDashboardData);
+  const [players, setPlayers] = useState<Player[]>(initial?.players ?? []);
+  const [matches, setMatches] = useState<Match[]>(initial?.matches ?? []);
+  const [matchResults, setMatchResults] = useState<MatchResult[]>(initial?.matchResults ?? []);
+  const [expenses, setExpenses] = useState<Expense[]>(initial?.expenses ?? []);
+  const [payments, setPayments] = useState<Payment[]>(initial?.payments ?? []);
   const [expandedDueId, setExpandedDueId] = useState<string | null>(null);
   const [selectedMonth, setSelectedMonth] = useState<string>(() =>
     format(new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Dhaka" })), "MMMM yyyy"),
   );
   const [selectedDate, setSelectedDate] = useState<Date | undefined>(undefined);
   const [activeTab, setActiveTab] = useState<DashboardTab>("overview");
-  const swipeHandlers = useDashboardSwipe(activeTab, setActiveTab);
-  const tabBarRef = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    tabBarRef.current?.querySelector(`[data-tab="${activeTab}"]`)?.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "auto" });
-  }, [activeTab]);
-  const [loading, setLoading] = useState(true);
+  const [, startTabTransition] = useTransition();
+  const changeTab = useCallback((tab: DashboardTab) => {
+    startTabTransition(() => setActiveTab(tab));
+  }, []);
+  const swipeHandlers = useDashboardSwipe(activeTab, changeTab);
+  const [loading, setLoading] = useState(!initial);
+  const [matchLimit, setMatchLimit] = useState(MATCHES_PER_STEP);
+  const showMoreMatches = useCallback(() => setMatchLimit((limit) => limit + MATCHES_PER_STEP), []);
   const [moneyView, setMoneyView] = useState<"total" | "daily">("total");
   const [comparisonPlayer1Id, setComparisonPlayer1Id] = useState<string | null>(null);
   const [comparisonPlayer2Id, setComparisonPlayer2Id] = useState<string | null>(null);
 
   useEffect(() => {
-    async function fetchData() {
-      const [pRes, mRes, mrRes, eRes, payRes] = await Promise.all([
-        fetchAllRows((from, to) => supabase.from("players").select("*").order("id").range(from, to)),
-        fetchAllRows((from, to) => supabase.from("matches").select("*").order("id").range(from, to)),
-        fetchAllRows((from, to) => supabase.from("match_results").select("*").order("id").range(from, to)),
-        fetchAllRows((from, to) => supabase.from("expenses").select("*").order("id").range(from, to)),
-        fetchAllRows((from, to) => supabase.from("payments").select("*").order("id").range(from, to))
-      ]);
-
-      if ([pRes, mRes, mrRes, eRes, payRes].some(result => result.error)) {
+    let active = true;
+    void loadDashboardData().then((data) => {
+      if (!active) return;
+      if (!data) {
         toast.error("Could not load complete records. Please reload to retry.");
         setLoading(false);
         return;
       }
-
-      setPlayers(pRes.data || []);
-      setMatches(mRes.data || []);
-      setMatchResults(mrRes.data || []);
-      setExpenses(eRes.data || []);
-      setPayments(payRes.data || []);
+      setPlayers(data.players);
+      setMatches(data.matches);
+      setMatchResults(data.matchResults);
+      setExpenses(data.expenses);
+      setPayments(data.payments);
       setLoading(false);
-    }
-    fetchData();
+    });
+    return () => {
+      active = false;
+    };
   }, []);
 
-  const playerStats = useMemo(() => {
-    return players.map(player => {
-      const allMatches = matchResults.filter(mr => mr.player_id === player.id).length;
-      return { ...player, totalMatches: allMatches };
-    });
-  }, [players, matchResults]);
+  useEffect(() => setMatchLimit(MATCHES_PER_STEP), [selectedMonth, selectedDate, activeTab]);
+
+  // Lookups built once per data load, so lists never rescan every result per row.
+  const playerById = useMemo(() => new Map(players.map((p) => [p.id, p])), [players]);
+  const resultsByMatch = useMemo(() => {
+    const map = new Map<string, MatchResult[]>();
+    for (const result of matchResults) {
+      const list = map.get(result.match_id);
+      if (list) list.push(result);
+      else map.set(result.match_id, [result]);
+    }
+    return map;
+  }, [matchResults]);
+  const allTimeMatchCount = useMemo(() => {
+    const map = new Map<string, number>();
+    for (const result of matchResults) map.set(result.player_id, (map.get(result.player_id) ?? 0) + 1);
+    return map;
+  }, [matchResults]);
 
   const availableMonths = useMemo(() => {
     const months = new Set<string>();
@@ -204,19 +282,26 @@ function Dashboard() {
     };
   }, [dues, filteredData]);
 
-  const playerLeaderboard = useMemo(() => {
-    const stats = players.map(player => {
-      const results = filteredData.matchResults.filter(mr => mr.player_id === player.id);
-      const counts: Record<number, number> = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0 };
-      let totalFine = 0;
-      results.forEach(r => {
-        counts[r.position] = (counts[r.position] || 0) + 1;
-        totalFine += r.fine_amount;
-      });
-      return { ...player, counts, totalFine };
-    });
+  const sortedMatches = useMemo(
+    () => [...filteredData.matches].sort((a, b) => new Date(b.match_date).getTime() - new Date(a.match_date).getTime()),
+    [filteredData],
+  );
 
-    return stats.sort((a, b) => (b.counts[1] || 0) - (a.counts[1] || 0));
+  const playerLeaderboard = useMemo(() => {
+    const stats = new Map(
+      players.map((player) => [
+        player.id,
+        { ...player, counts: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0 } as Record<number, number>, totalFine: 0, matches: 0 },
+      ]),
+    );
+    for (const r of filteredData.matchResults) {
+      const entry = stats.get(r.player_id);
+      if (!entry) continue;
+      entry.counts[r.position] = (entry.counts[r.position] || 0) + 1;
+      entry.totalFine += r.fine_amount;
+      entry.matches += 1;
+    }
+    return [...stats.values()].sort((a, b) => (b.counts[1] || 0) - (a.counts[1] || 0));
   }, [players, filteredData]);
 
   const contributionLeaderboard = useMemo(() => {
@@ -228,7 +313,7 @@ function Dashboard() {
 
     filteredData.matches.forEach(match => {
       const day = match.match_date;
-      const results = filteredData.matchResults.filter(mr => mr.match_id === match.id);
+      const results = resultsByMatch.get(match.id) ?? [];
       if (results.length === 0) return;
       if (!byDate[day]) byDate[day] = {};
       results.forEach(r => {
@@ -245,7 +330,7 @@ function Dashboard() {
         const list = Object.entries(playerMap)
           .map(([playerId, v]) => ({
             id: playerId,
-            name: players.find(p => p.id === playerId)?.name || "Unknown",
+            name: playerById.get(playerId)?.name || "Unknown",
             fine: v.fine,
             matches: v.matches,
           }))
@@ -256,7 +341,7 @@ function Dashboard() {
           players: list,
         };
       });
-  }, [filteredData, players]);
+  }, [filteredData, playerById, resultsByMatch]);
 
 
 
@@ -270,29 +355,19 @@ function Dashboard() {
   }, [filteredData, periodStats]);
 
   const winRateTrendData = useMemo(() => {
-    const last6Months = eachMonthOfInterval({
-      start: subMonths(new Date(), 5),
-      end: new Date()
-    });
-
-    return last6Months.map(month => {
-      const monthStr = format(month, "MMM");
-      const interval = { start: startOfMonth(month), end: endOfMonth(month) };
-      
-      const monthMatches = matches.filter(m => 
-        isWithinInterval(parseISO(m.match_date), interval)
-      );
-      
-      const data: any = { name: monthStr };
-      
-      players.forEach(player => {
-        const playerMatches = matchResults.filter(mr => 
-          mr.player_id === player.id && 
-          monthMatches.some(m => m.id === mr.match_id)
-        );
-        
-        const wins = playerMatches.filter(mr => mr.position === 1).length;
-        data[player.name] = wins;
+    const monthOfMatch = new Map(matches.map((m) => [m.id, m.match_date.slice(0, 7)]));
+    const wins = new Map<string, number>();
+    for (const r of matchResults) {
+      if (r.position !== 1) continue;
+      const key = `${monthOfMatch.get(r.match_id)}|${r.player_id}`;
+      wins.set(key, (wins.get(key) ?? 0) + 1);
+    }
+    const last6Months = eachMonthOfInterval({ start: subMonths(new Date(), 5), end: new Date() });
+    return last6Months.map((month) => {
+      const monthKey = format(month, "yyyy-MM");
+      const data: Record<string, string | number> = { name: format(month, "MMM") };
+      players.forEach((player) => {
+        data[player.name] = wins.get(`${monthKey}|${player.id}`) ?? 0;
       });
       return data;
     });
@@ -319,14 +394,15 @@ function Dashboard() {
     if (!p1 || !p2 || p1.id === p2.id) return null;
 
     const commonMatches = matches.filter(m => {
-      const participants = matchResults.filter(mr => mr.match_id === m.id);
+      const participants = resultsByMatch.get(m.id) ?? [];
       return participants.some(mr => mr.player_id === p1.id) && 
              participants.some(mr => mr.player_id === p2.id);
     });
 
     const p1Wins = commonMatches.filter(m => {
-      const r1 = matchResults.find(mr => mr.match_id === m.id && mr.player_id === p1.id);
-      const r2 = matchResults.find(mr => mr.match_id === m.id && mr.player_id === p2.id);
+      const participants = resultsByMatch.get(m.id) ?? [];
+      const r1 = participants.find(mr => mr.player_id === p1.id);
+      const r2 = participants.find(mr => mr.player_id === p2.id);
       return r1 && r2 && r1.position < r2.position;
     }).length;
 
@@ -345,7 +421,7 @@ function Dashboard() {
     };
 
     return { p1, p2, p1Wins, p2Wins, commonCount: commonMatches.length, p1Stats: statsFor(p1.id), p2Stats: statsFor(p2.id) };
-  }, [players, filteredData, comparisonPlayer1Id, comparisonPlayer2Id]);
+  }, [players, filteredData, resultsByMatch, comparisonPlayer1Id, comparisonPlayer2Id]);
 
   const playerRankings = useMemo(
     () => computeRanking(players, filteredData.matchResults, filteredData.matches.length),
@@ -488,42 +564,7 @@ function Dashboard() {
 
       {/* Tabs Navigation */}
       <div className="sticky top-0 z-40 -mx-1 px-1 py-2 bg-background/95 backdrop-blur-md">
-      <div ref={tabBarRef} className="relative flex p-1 bg-muted/30 rounded-2xl shrink-0 overflow-x-auto no-scrollbar" role="tablist" aria-label="Dashboard sections">
-        <div 
-          className="absolute h-[calc(100%-8px)] bg-card rounded-xl shadow-sm ring-1 ring-white/10 transition-all duration-300 ease-out z-0"
-          style={{
-            width: `calc(14.28% - 2px)`,
-            left: `calc(${['overview', 'matches', 'leaderboard', 'money', 'chanasta', 'dues', 'analytics'].indexOf(activeTab) * 14.28}% + 4px)`
-          }}
-        />
-        {[
-          { id: 'overview', label: 'Overview', icon: LayoutDashboard },
-          { id: 'matches', label: 'Matches', icon: Dice5 },
-          { id: 'leaderboard', label: 'Stats', icon: Trophy },
-          { id: 'money', label: 'Money', icon: Users },
-          { id: 'chanasta', label: 'Tea', icon: Coffee },
-          { id: 'dues', label: 'Due', icon: HandCoins },
-          { id: 'analytics', label: 'Insights', icon: TrendingUp },
-        ].map((tab) => (
-          <button
-            key={tab.id}
-            data-tab={tab.id}
-            role="tab"
-            aria-selected={activeTab === tab.id}
-            aria-controls="dashboard-panel"
-            onClick={() => setActiveTab(tab.id as any)}
-            className={cn(
-              "relative z-10 flex-1 min-w-[60px] flex flex-col items-center justify-center gap-1 px-1 py-2.5 rounded-xl text-[10px] font-black transition-all active-scale",
-              activeTab === tab.id 
-                ? "text-ludu-gold" 
-                : "text-muted-foreground hover:bg-card/30"
-            )}
-          >
-            <tab.icon className={cn("h-4 w-4", activeTab === tab.id ? "text-ludu-gold" : "text-muted-foreground")} />
-            {tab.label}
-          </button>
-        ))}
-      </div>
+        <DashboardTabBar active={activeTab} onChange={changeTab} />
       </div>
 
       {/* Tab Content */}
@@ -656,9 +697,7 @@ function Dashboard() {
               </div>
             ) : (
               <div className="space-y-4">
-                {filteredData.matches
-                  .sort((a, b) => new Date(b.match_date).getTime() - new Date(a.match_date).getTime())
-                  .map(match => (
+                {sortedMatches.slice(0, matchLimit).map(match => (
                     <div key={match.id} className="rounded-3xl bg-card p-5 card-shadow border-2 border-muted">
                       <div className="flex justify-between items-center mb-4">
                         <div className="flex flex-col">
@@ -678,11 +717,10 @@ function Dashboard() {
                       </div>
                       
                       <div className="grid grid-cols-1 gap-2">
-                        {matchResults
-                          .filter(mr => mr.match_id === match.id)
+                        {[...(resultsByMatch.get(match.id) ?? [])]
                           .sort((a, b) => a.position - b.position)
                           .map((result) => {
-                            const player = players.find(p => p.id === result.player_id);
+                            const player = playerById.get(result.player_id);
                             return (
                               <div key={result.player_id} className="flex items-center gap-3 p-2 rounded-2xl transition-colors hover:bg-muted/10">
                                 <div className="w-20 shrink-0">
@@ -701,6 +739,7 @@ function Dashboard() {
                       </div>
                     </div>
                   ))}
+                {sortedMatches.length > matchLimit && <LoadMoreSentinel key={matchLimit} onVisible={showMoreMatches} />}
               </div>
             )}
           </motion.div>
@@ -741,7 +780,7 @@ function Dashboard() {
                       <PlayerAvatar name={player.name} size="md" />
                       <div className="flex-1">
                         <p className="font-black text-lg text-foreground">{player.name}</p>
-                        <p className="text-[10px] font-black text-muted-foreground uppercase tracking-wider">{matchResults.filter(mr => mr.player_id === player.id).length} Matches Played</p>
+                        <p className="text-[10px] font-black text-muted-foreground uppercase tracking-wider">{allTimeMatchCount.get(player.id) ?? 0} Matches Played</p>
                       </div>
                       <div className="flex items-center gap-1 bg-ludu-gold/10 px-2 py-0.5 rounded-full shrink-0">
                         <Star className="h-3 w-3 text-ludu-gold fill-ludu-gold" />
@@ -842,7 +881,7 @@ function Dashboard() {
                     <div>
                       <p className="font-black text-lg text-foreground">{player.name}</p>
                       <p className="text-[9px] font-black text-muted-foreground uppercase tracking-widest">
-                        {index === 0 ? "Biggest Contributor 💸" : (index === contributionLeaderboard.length - 1 && contributionLeaderboard.length > 1) ? "Luckiest Player 🎉" : `${filteredData.matchResults.filter(mr => mr.player_id === player.id).length} Matches Played`}
+                        {index === 0 ? "Biggest Contributor 💸" : (index === contributionLeaderboard.length - 1 && contributionLeaderboard.length > 1) ? "Luckiest Player 🎉" : `${player.matches} Matches Played`}
                       </p>
                     </div>
                   </div>
@@ -1102,38 +1141,9 @@ function Dashboard() {
                     <p className="text-xs font-bold text-muted-foreground">No matches this month yet</p>
                   </div>
                 ) : (
-                <ResponsiveContainer width="100%" height="100%">
-                  <LineChart data={winRateTrendData}>
-                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="rgba(255,255,255,0.08)" />
-                    <XAxis 
-                      dataKey="name" 
-                      axisLine={false} 
-                      tickLine={false} 
-                      tick={{ fontSize: 10, fontWeight: 700, fill: '#94a3b8' }}
-                      dy={10}
-                    />
-                    <YAxis 
-                      axisLine={false} 
-                      tickLine={false} 
-                      tick={{ fontSize: 10, fontWeight: 700, fill: '#94a3b8' }}
-                      allowDecimals={false}
-                    />
-                    <Tooltip 
-                      contentStyle={{ borderRadius: '16px', border: 'none', boxShadow: '0 10px 15px -3px rgb(0 0 0 / 0.4)', fontWeight: 'bold', backgroundColor: 'var(--card)', color: 'var(--foreground)' }}
-                    />
-                    {players.map((player, idx) => (
-                      <Line 
-                        key={player.id}
-                        type="monotone" 
-                        dataKey={player.name} 
-                        stroke={['#F5B301', '#2E9E4D', '#2D6CDF', '#E14545', '#8B5CF6', '#EC4899'][idx % 6] || '#000'} 
-                        strokeWidth={3}
-                        dot={{ r: 4, strokeWidth: 2, fill: '#fff' }}
-                        activeDot={{ r: 6, strokeWidth: 0 }}
-                      />
-                    ))}
-                  </LineChart>
-                </ResponsiveContainer>
+                <Suspense fallback={<div className="h-full w-full animate-pulse rounded-2xl bg-muted/20" />}>
+                  <WinsChart data={winRateTrendData} players={players} />
+                </Suspense>
                 )}
               </div>
             </div>

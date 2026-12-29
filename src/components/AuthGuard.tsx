@@ -4,8 +4,9 @@ import { motion, AnimatePresence } from "framer-motion";
 import { PrimaryButton } from "./ludu/PrimaryButton";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { clearDashboardData } from "@/lib/dashboard-data";
 import { cn } from "@/lib/utils";
-import brandLogo from "@/assets/ludu-king-logo.png";
+import brandLogo from "@/assets/ludu-king-logo.webp";
 
 export function AuthGuard({ children }: { children: React.ReactNode }) {
   const [session, setSession] = useState<any>(null);
@@ -23,6 +24,7 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (!session) clearDashboardData();
       setSession(session);
     });
 
