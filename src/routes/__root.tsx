@@ -17,7 +17,7 @@ import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem,
   DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import brandLogo from "@/assets/ludu-king-logo.webp";
+import brandLogo from "@/assets/ludu-king-logo.asset.json";
 import { motion, AnimatePresence } from "framer-motion";
 import { BottomNavBar } from "@/components/layout/BottomNavBar";
 import { Toaster } from "sonner";
@@ -237,7 +237,7 @@ function RootComponent() {
            <div className="mx-auto flex w-full max-w-md items-center justify-between gap-2 px-4">
              <Link to="/" aria-label="Ludu Hisab home" className="flex min-w-0 items-center gap-2.5 rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-foreground">
                <span className={cn("flex shrink-0 items-center justify-center overflow-hidden rounded-md border border-primary-foreground/20 bg-primary-foreground/10 shadow-sm transition-all duration-200", scrolled ? "h-10 w-10" : "h-12 w-12")}>
-                 <img src={brandLogo} alt="" className="h-full w-full object-contain p-0.5 drop-shadow-sm" />
+                 <img src={brandLogo.url} alt="" width={256} height={256} fetchPriority="high" className="h-full w-full object-contain p-0.5 drop-shadow-sm" />
                </span>
                <span className="min-w-0">
                  <span className={cn("block truncate font-extrabold leading-none text-primary-foreground transition-all duration-200", scrolled ? "text-base" : "text-xl")}>

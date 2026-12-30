@@ -28,3 +28,26 @@ test("later-page errors cannot become partial accounting totals", async () => {
   expect(result.data).toBeNull();
   expect(result.error).toBe(error);
 });
+
+test("following full pages can load concurrently, without changing row order", async () => {
+  const rows = Array.from({ length: 1600 }, (_, id) => ({ id }));
+  let release;
+  const secondPage = new Promise(resolve => { release = resolve; });
+  let thirdPageStarted = false;
+  const result = await fetchAllRows(async (from, to) => {
+    if (from === 500) await secondPage;
+    if (from === 1000) { thirdPageStarted = true; release(); }
+    return { data: rows.slice(from, to + 1), error: null };
+  });
+  expect(thirdPageStarted).toBe(true);
+  expect(result.data).toEqual(rows);
+});
+
+test("a failure in the parallel pages never returns a partial ledger", async () => {
+  const error = new Error("Page failed");
+  const result = await fetchAllRows(async (from) => from === 1000
+    ? { data: null, error }
+    : { data: Array.from({ length: 500 }, (_, id) => ({ id: from + id })), error: null });
+  expect(result.data).toBeNull();
+  expect(result.error).toBe(error);
+});

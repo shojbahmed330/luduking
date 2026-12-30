@@ -17,3 +17,11 @@
 - [x] Swipe between tabs, count-up numbers
 - [x] Admin regular/irregular control; preserve all existing records
 - [x] Player profile page
+
+
+## App speed
+- [x] Measure real visitor timings and check Lovable Cloud load.
+- [x] Reduce branding image download size; defer chart code until Insights opens.
+- [x] Avoid duplicate loads, fetch long lists faster, and keep complete data while navigating.
+- [x] Index result lookups and render long match lists in scroll-triggered batches.
+- [x] Verify tab speed, scrolling, totals and return navigation in the running app.

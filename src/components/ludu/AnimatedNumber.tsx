@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { useReducedMotion } from "framer-motion";
 
 /** Presentation only: never changes the value used by financial calculations. */
@@ -9,12 +9,12 @@ export function AnimatedNumber({ value }: { value: string | number }) {
   const decimals = match?.[1]?.split(".")[1]?.length ?? 0;
   const suffix = match?.[2] ?? "";
   const reducedMotion = useReducedMotion();
-  const [display, setDisplay] = useState(target ?? 0);
+  const output = useRef<HTMLSpanElement>(null);
   const previous = useRef(0);
 
   useEffect(() => {
     if (target === null) return;
-    if (reducedMotion) { previous.current = target; setDisplay(target); return; }
+    if (reducedMotion) { previous.current = target; return; }
     const from = previous.current;
     const started = performance.now();
     let frame = 0;
@@ -22,12 +22,13 @@ export function AnimatedNumber({ value }: { value: string | number }) {
       const progress = Math.min(1, (now - started) / 650);
       const next = from + (target - from) * (1 - Math.pow(1 - progress, 3));
       previous.current = next;
-      setDisplay(next);
+      // Update only the displayed text, not the React tree, on each frame.
+      if (output.current) output.current.textContent = `${next.toFixed(decimals)}${suffix}`;
       if (progress < 1) frame = requestAnimationFrame(tick);
     };
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [target, reducedMotion]);
+  }, [target, reducedMotion, decimals, suffix]);
 
-  return <span className="tabular-nums" aria-label={text}><span aria-hidden="true">{target === null ? text : `${(reducedMotion ? target : display).toFixed(decimals)}${suffix}`}</span></span>;
+  return <span className="tabular-nums" aria-label={text}><span ref={output} aria-hidden="true">{text}</span></span>;
 }

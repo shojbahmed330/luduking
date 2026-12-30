@@ -39,11 +39,11 @@ export function loadDashboardData(): Promise<DashboardData | null> {
   const startedIn = generation;
   const request = (async (): Promise<DashboardData | null> => {
     const [pRes, mRes, mrRes, eRes, payRes] = await Promise.all([
-      fetchAllRows((from, to) => supabase.from("players").select("*").order("id").range(from, to)),
-      fetchAllRows((from, to) => supabase.from("matches").select("*").order("id").range(from, to)),
-      fetchAllRows((from, to) => supabase.from("match_results").select("*").order("id").range(from, to)),
-      fetchAllRows((from, to) => supabase.from("expenses").select("*").order("id").range(from, to)),
-      fetchAllRows((from, to) => supabase.from("payments").select("*").order("id").range(from, to)),
+      fetchAllRows((from, to) => supabase.from("players").select("id,name,is_irregular").order("id").range(from, to)),
+      fetchAllRows((from, to) => supabase.from("matches").select("id,match_date,created_by_name").order("id").range(from, to)),
+      fetchAllRows((from, to) => supabase.from("match_results").select("match_id,player_id,position,fine_amount").order("id").range(from, to)),
+      fetchAllRows((from, to) => supabase.from("expenses").select("amount,expense_date,note,created_by_name").order("id").range(from, to)),
+      fetchAllRows((from, to) => supabase.from("payments").select("id,player_id,amount,paid_date,note,created_by_name").order("id").range(from, to)),
     ]);
     if ([pRes, mRes, mrRes, eRes, payRes].some((result) => result.error)) return null;
     const data: DashboardData = {
@@ -53,9 +53,10 @@ export function loadDashboardData(): Promise<DashboardData | null> {
       expenses: eRes.data || [],
       payments: payRes.data || [],
     };
-    if (startedIn === generation) cached = data;
+    if (startedIn !== generation) return null;
+    cached = data;
     return data;
-  })();
+  })().catch(() => null);
   inFlight = request;
   void request.finally(() => {
     if (inFlight === request) inFlight = null;
