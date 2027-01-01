@@ -78,14 +78,7 @@ const DashboardTabBar = memo(function DashboardTabBar({
     barRef.current?.querySelector(`[data-tab="${shown}"]`)?.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "auto" });
   }, [shown]);
   return (
-    <div ref={barRef} className="relative flex p-1 bg-muted/30 rounded-2xl shrink-0 overflow-x-auto no-scrollbar" role="tablist" aria-label="Dashboard sections">
-      <div
-        className="absolute h-[calc(100%-8px)] bg-card rounded-xl shadow-sm ring-1 ring-white/10 transition-all duration-300 ease-out z-0"
-        style={{
-          width: `calc(14.28% - 2px)`,
-          left: `calc(${TAB_ITEMS.findIndex((tab) => tab.id === shown) * 14.28}% + 4px)`,
-        }}
-      />
+    <div ref={barRef} className="flex gap-1 p-1.5 bg-card rounded-2xl border border-border shrink-0 overflow-x-auto no-scrollbar" role="tablist" aria-label="Dashboard sections">
       {TAB_ITEMS.map((tab) => (
         <button
           key={tab.id}
@@ -98,11 +91,11 @@ const DashboardTabBar = memo(function DashboardTabBar({
             onChange(tab.id);
           }}
           className={cn(
-            "relative z-10 flex-1 min-w-[60px] flex flex-col items-center justify-center gap-1 px-1 py-2.5 rounded-xl text-[10px] font-black transition-all active-scale",
-            shown === tab.id ? "text-ludu-gold" : "text-muted-foreground hover:bg-card/30",
+            "flex-1 min-w-[58px] flex flex-col items-center justify-center gap-1.5 px-1 py-2.5 rounded-xl text-[11px] font-bold transition-colors active-scale focus-visible:outline-2 focus-visible:outline-ring",
+            shown === tab.id ? "bg-ludu-gold/15 text-ludu-gold ring-1 ring-ludu-gold/25" : "text-muted-foreground hover:bg-muted/40",
           )}
         >
-          <tab.icon className={cn("h-4 w-4", shown === tab.id ? "text-ludu-gold" : "text-muted-foreground")} />
+          <tab.icon className={cn("h-5 w-5", shown === tab.id ? "text-ludu-gold" : "text-muted-foreground")} />
           {tab.label}
         </button>
       ))}
@@ -125,7 +118,7 @@ function LoadMoreSentinel({ onVisible }: { onVisible: () => void }) {
     observer.observe(node);
     return () => observer.disconnect();
   }, [onVisible]);
-  return <div ref={ref} className="py-3 text-center text-[10px] font-black uppercase tracking-widest text-muted-foreground">Loading more…</div>;
+  return <div ref={ref} className="py-3 text-center text-xs font-black uppercase tracking-wide text-muted-foreground">Loading more…</div>;
 }
 import { toast } from "sonner";
 
@@ -472,12 +465,12 @@ function Dashboard() {
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.3 }}
-      className="flex flex-col gap-6 pb-24"
+      className="dashboard-polish flex flex-col gap-5 pb-24"
     >
       {/* Fixed Top Section */}
       <div className="flex flex-col gap-4 pt-2">
         <div className="flex flex-col gap-2">
-          <label className="text-[10px] font-black text-muted-foreground uppercase tracking-[0.2em] flex items-center gap-2 px-1">
+          <label className="text-xs font-black text-muted-foreground uppercase tracking-wider flex items-center gap-2 px-1">
             <Calendar className="h-3 w-3" /> Select Period
           </label>
           <div className="flex items-stretch gap-2">
@@ -485,7 +478,7 @@ function Dashboard() {
             aria-label="Previous month"
             disabled={!!selectedDate || selectedMonth === "All-Time" || availableMonths.indexOf(selectedMonth) >= availableMonths.length - 1}
             onClick={() => { const i = availableMonths.indexOf(selectedMonth); setSelectedMonth(availableMonths[i + 1] ?? selectedMonth); }}
-            className="flex items-center justify-center rounded-2xl border-2 border-muted bg-card px-3 active-scale disabled:opacity-30"
+            className="flex items-center justify-center rounded-2xl border border-border bg-card px-3 active-scale disabled:opacity-30"
           >
             <ChevronLeft className="h-5 w-5" />
           </button>
@@ -494,7 +487,7 @@ function Dashboard() {
             title="Choose Period"
             description="Filter dashboard data by month or view all history."
             trigger={
-              <button className="flex w-full items-center justify-between rounded-2xl border-2 border-muted bg-card px-5 py-3.5 text-base font-black active-scale shadow-sm text-left">
+              <button className="flex w-full items-center justify-between rounded-2xl border border-border bg-card px-5 py-3.5 text-base font-black active-scale shadow-sm text-left">
                 <span className="flex items-center gap-2">
                   {selectedDate 
                     ? format(selectedDate, "MMM d, yyyy") 
@@ -525,7 +518,7 @@ function Dashboard() {
                 }}
                 className={cn(
                   "flex w-full items-center justify-between rounded-xl px-4 py-3.5 font-black transition-all active-scale",
-                  (selectedMonth === "All-Time" && !selectedDate) ? "bg-ludu-gold text-white" : "bg-muted/30 text-foreground"
+                  (selectedMonth === "All-Time" && !selectedDate) ? "bg-ludu-gold text-primary-foreground" : "bg-muted/30 text-foreground"
                 )}
               >
                 All-Time History
@@ -540,7 +533,7 @@ function Dashboard() {
                   }}
                   className={cn(
                     "flex w-full items-center justify-between rounded-xl px-4 py-3.5 font-black transition-all active-scale",
-                    (selectedMonth === m && !selectedDate) ? "bg-ludu-gold text-white" : "bg-muted/30 text-foreground"
+                    (selectedMonth === m && !selectedDate) ? "bg-ludu-gold text-primary-foreground" : "bg-muted/30 text-foreground"
                   )}
                 >
                   {m}
@@ -554,7 +547,7 @@ function Dashboard() {
             aria-label="Next month"
             disabled={!!selectedDate || selectedMonth === "All-Time" || availableMonths.indexOf(selectedMonth) <= 0}
             onClick={() => { const i = availableMonths.indexOf(selectedMonth); setSelectedMonth(availableMonths[i - 1] ?? selectedMonth); }}
-            className="flex items-center justify-center rounded-2xl border-2 border-muted bg-card px-3 active-scale disabled:opacity-30"
+            className="flex items-center justify-center rounded-2xl border border-border bg-card px-3 active-scale disabled:opacity-30"
           >
             <ChevronRight className="h-5 w-5" />
           </button>
@@ -563,7 +556,7 @@ function Dashboard() {
       </div>
 
       {/* Tabs Navigation */}
-      <div className="sticky top-0 z-40 -mx-1 px-1 py-2 bg-background/95 backdrop-blur-md">
+      <div className="sticky top-[calc(3.625rem+var(--sat))] z-30 -mx-1 px-1 py-2 bg-background/95">
         <DashboardTabBar active={activeTab} onChange={changeTab} />
       </div>
 
@@ -578,11 +571,11 @@ function Dashboard() {
             className="grid grid-cols-1 gap-4"
           >
             {/* Fund Hero */}
-            <div className="relative overflow-hidden rounded-3xl border border-ludu-gold/30 bg-gradient-to-br from-ludu-gold/20 via-ludu-gold/5 to-transparent p-6 card-shadow">
+            <div className="fund-panel relative overflow-hidden rounded-3xl border border-ludu-gold/30 p-6 card-shadow">
               <div className="pointer-events-none absolute -right-3 -top-5 h-32 w-32 opacity-15">
                 <img src="/icon-192.png" alt="" className="h-full w-full object-contain" />
               </div>
-              <p className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground">Current Fund Balance</p>
+              <p className="text-xs font-black uppercase tracking-wider text-muted-foreground">Current Fund Balance</p>
               <p className="mt-1 text-4xl font-black tracking-tight text-ludu-gold">
                 <AnimatedNumber value={allTimeBalance} /> <span className="text-xl">৳</span>
               </p>
@@ -595,20 +588,20 @@ function Dashboard() {
               const isCurrent = !selectedDate && selectedMonth === format(now, "MMMM yyyy");
               const daysLeft = endOfMonth(now).getDate() - now.getDate();
               return (
-                <div className={cn("grid gap-2 rounded-3xl border-2 border-muted bg-card p-3 card-shadow text-center", SHOW_PLAYER_RANKING ? "grid-cols-3" : "grid-cols-2")}>
+                <div className={cn("grid gap-2 rounded-2xl border border-border bg-card p-4 text-center", SHOW_PLAYER_RANKING ? "grid-cols-3" : "grid-cols-2")}>
                   <div>
                     <p className="text-lg font-black text-foreground"><AnimatedNumber value={periodStats.matchCount} /></p>
-                    <p className="text-[9px] font-black uppercase tracking-widest text-muted-foreground">Matches</p>
+                    <p className="text-[11px] font-black uppercase tracking-wide text-muted-foreground">Matches</p>
                   </div>
                   {SHOW_PLAYER_RANKING && (
                   <div className="min-w-0 border-x border-muted">
                     <p className="text-sm font-black text-ludu-gold truncate px-1 leading-7">{bestPlayer ? `👑 ${bestPlayer.name}` : "—"}</p>
-                    <p className="text-[9px] font-black uppercase tracking-widest text-muted-foreground">Leader</p>
+                    <p className="text-[11px] font-black uppercase tracking-wide text-muted-foreground">Leader</p>
                   </div>
                   )}
                   <div>
                     <p className="text-lg font-black text-foreground">{isCurrent ? daysLeft : "—"}</p>
-                    <p className="text-[9px] font-black uppercase tracking-widest text-muted-foreground">Days Left</p>
+                    <p className="text-[11px] font-black uppercase tracking-wide text-muted-foreground">Days Left</p>
                   </div>
                 </div>
               );
@@ -661,13 +654,13 @@ function Dashboard() {
             <div className="grid grid-cols-2 gap-3">
               <Link 
                 to="/add-match" 
-                className="flex items-center justify-center gap-2 rounded-2xl bg-ludu-gold py-4 text-sm font-black text-white shadow-lg shadow-ludu-gold/25 active-scale"
+                className="flex items-center justify-center gap-2 rounded-2xl bg-ludu-gold py-4 text-sm font-black text-primary-foreground shadow-lg shadow-ludu-gold/25 active-scale"
               >
                 <Dice5 className="h-4 w-4" /> New Match
               </Link>
               <Link 
                 to="/add-expense" 
-                className="flex items-center justify-center gap-2 rounded-2xl border-2 border-ludu-red/30 bg-ludu-red/10 py-4 text-sm font-black text-ludu-red active-scale"
+                className="flex items-center justify-center gap-2 rounded-2xl border border-ludu-red/30 bg-ludu-red/10 py-4 text-sm font-black text-ludu-red active-scale"
               >
                 <Coffee className="h-4 w-4" /> New Expense
               </Link>
@@ -687,7 +680,7 @@ function Dashboard() {
               <Dice5 className="h-5 w-5 text-ludu-gold" />
               <div className="flex flex-col">
                 <h2 className="text-xl font-black text-foreground">Match Details</h2>
-                <p className="text-[10px] font-black text-muted-foreground uppercase tracking-wider">{filteredData.matches.length} Total Matches Found</p>
+                <p className="text-xs font-black text-muted-foreground uppercase tracking-wider">{filteredData.matches.length} Total Matches Found</p>
               </div>
             </div>
             
@@ -698,20 +691,20 @@ function Dashboard() {
             ) : (
               <div className="space-y-4">
                 {sortedMatches.slice(0, matchLimit).map(match => (
-                    <div key={match.id} className="rounded-3xl bg-card p-5 card-shadow border-2 border-muted">
+                    <div key={match.id} className="rounded-3xl bg-card p-5 card-shadow border border-border">
                       <div className="flex justify-between items-center mb-4">
                         <div className="flex flex-col">
-                          <div className="flex items-center gap-2 text-muted-foreground font-black text-[10px] uppercase tracking-widest">
+                          <div className="flex items-center gap-2 text-muted-foreground font-black text-xs uppercase tracking-wide">
                             <Dice5 className="h-3 w-3 text-ludu-gold" />
                             Match #{match.id.slice(0, 4)}
                           </div>
                           {match.created_by_name && (
-                            <span className="text-[9px] font-black text-muted-foreground/60 uppercase tracking-tighter">
+                            <span className="text-[11px] font-black text-muted-foreground/60 uppercase tracking-tighter">
                               By: {match.created_by_name}
                             </span>
                           )}
                         </div>
-                        <span className="text-[10px] font-black text-muted-foreground uppercase tracking-widest bg-muted/30 px-2 py-0.5 rounded-full">
+                        <span className="text-xs font-black text-muted-foreground uppercase tracking-wide bg-muted/30 px-2 py-0.5 rounded-full">
                           {format(parseISO(match.match_date), "MMM d, yyyy")}
                         </span>
                       </div>
@@ -722,14 +715,22 @@ function Dashboard() {
                           .map((result) => {
                             const player = playerById.get(result.player_id);
                             return (
-                              <div key={result.player_id} className="flex items-center gap-3 p-2 rounded-2xl transition-colors hover:bg-muted/10">
-                                <div className="w-20 shrink-0">
-                                  <PositionBadge position={result.position as any} />
+                              <div key={result.player_id} className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-2xl bg-muted/15 p-3">
+                                <PlayerAvatar name={player?.name || "???"} size="sm" />
+                                <div className="min-w-0 space-y-1.5">
+                                  <p className="truncate text-sm font-bold">{player?.name}</p>
+                                  <PositionBadge position={result.position as any} className="w-fit px-2 py-0.5 text-[11px]" />
                                 </div>
+                                {result.fine_amount > 0 && (
+                                  <span className="rounded-xl bg-ludu-red/10 px-2 py-1 text-sm font-black text-ludu-red">
+                                    {result.fine_amount} ৳
+                                  </span>
+                                )}
+                              </div>
                                 <PlayerAvatar name={player?.name || "???"} size="xs" />
                                 <span className="font-bold text-xs flex-1 truncate">{player?.name}</span>
                                 {result.fine_amount > 0 && (
-                                  <span className="text-[9px] font-black bg-ludu-red text-white px-2 py-0.5 rounded-full uppercase tracking-wider shadow-sm shadow-ludu-red/20">
+                                  <span className="text-[11px] font-black bg-ludu-red text-white px-2 py-0.5 rounded-full uppercase tracking-wider shadow-sm shadow-ludu-red/20">
                                     {result.fine_amount} ৳
                                   </span>
                                 )}
@@ -774,17 +775,17 @@ function Dashboard() {
                 {playerLeaderboard.map((player) => (
                   <div 
                     key={player.id} 
-                    className="bg-card rounded-3xl p-5 border-2 border-muted shadow-sm flex flex-col gap-4"
+                    className="bg-card rounded-3xl p-5 border border-border shadow-sm flex flex-col gap-4"
                   >
                     <div className="flex items-center gap-3">
                       <PlayerAvatar name={player.name} size="md" />
                       <div className="flex-1">
                         <p className="font-black text-lg text-foreground">{player.name}</p>
-                        <p className="text-[10px] font-black text-muted-foreground uppercase tracking-wider">{allTimeMatchCount.get(player.id) ?? 0} Matches Played</p>
+                        <p className="text-xs font-black text-muted-foreground uppercase tracking-wider">{allTimeMatchCount.get(player.id) ?? 0} Matches Played</p>
                       </div>
                       <div className="flex items-center gap-1 bg-ludu-gold/10 px-2 py-0.5 rounded-full shrink-0">
                         <Star className="h-3 w-3 text-ludu-gold fill-ludu-gold" />
-                        <span className="text-[10px] font-black text-ludu-gold">{player.counts[1] || 0} Wins</span>
+                        <span className="text-xs font-black text-ludu-gold">{player.counts[1] || 0} Wins</span>
                       </div>
                     </div>
                     
@@ -825,7 +826,7 @@ function Dashboard() {
               <Users className="h-5 w-5 text-ludu-blue" />
               <div className="flex flex-col">
                 <h2 className="text-xl font-black text-foreground">Fine Contributions</h2>
-                <p className="text-[10px] font-black text-muted-foreground uppercase tracking-wider">
+                <p className="text-xs font-black text-muted-foreground uppercase tracking-wider">
                   {selectedDate ? format(selectedDate, "MMM d, yyyy") : selectedMonth}
                 </p>
               </div>
@@ -859,7 +860,7 @@ function Dashboard() {
                 <div 
                   key={player.id} 
                   className={cn(
-                    "bg-card rounded-3xl p-5 border-2 border-muted card-shadow flex items-center justify-between active-scale transition-all",
+                    "bg-card rounded-3xl p-5 border border-border card-shadow flex items-center justify-between active-scale transition-all",
                     index === 0 && "border-ludu-red/20 bg-gradient-to-br from-ludu-red/5 to-transparent",
                     index === contributionLeaderboard.length - 1 && contributionLeaderboard.length > 1 && "border-ludu-green/20 bg-gradient-to-br from-ludu-green/5 to-transparent"
                   )}
@@ -880,14 +881,14 @@ function Dashboard() {
                     </div>
                     <div>
                       <p className="font-black text-lg text-foreground">{player.name}</p>
-                      <p className="text-[9px] font-black text-muted-foreground uppercase tracking-widest">
+                      <p className="text-[11px] font-black text-muted-foreground uppercase tracking-wide">
                         {index === 0 ? "Biggest Contributor 💸" : (index === contributionLeaderboard.length - 1 && contributionLeaderboard.length > 1) ? "Luckiest Player 🎉" : `${player.matches} Matches Played`}
                       </p>
                     </div>
                   </div>
                   <div className="text-right">
                     <p className="text-2xl font-black text-foreground">{player.totalFine} <span className="text-sm">৳</span></p>
-                    <p className="text-[9px] font-black text-muted-foreground uppercase tracking-[0.1em]">Total Paid</p>
+                    <p className="text-[11px] font-black text-muted-foreground uppercase tracking-[0.1em]">Total Paid</p>
                   </div>
                 </div>
               ))}
@@ -900,9 +901,9 @@ function Dashboard() {
               ) : (
                 <div className="space-y-4">
                   {dailyContributions.map(day => (
-                    <div key={day.date} className="rounded-3xl bg-card p-5 card-shadow border-2 border-muted space-y-3">
+                    <div key={day.date} className="rounded-3xl bg-card p-5 card-shadow border border-border space-y-3">
                       <div className="flex items-center justify-between">
-                        <span className="text-[10px] font-black text-muted-foreground uppercase tracking-widest bg-muted/30 px-2 py-0.5 rounded-full">
+                        <span className="text-xs font-black text-muted-foreground uppercase tracking-wide bg-muted/30 px-2 py-0.5 rounded-full">
                           {format(parseISO(day.date), "EEEE, MMM d, yyyy")}
                         </span>
                         <span className="text-sm font-black text-ludu-blue">{day.total} ৳</span>
@@ -912,9 +913,9 @@ function Dashboard() {
                           <div key={p.id} className="flex items-center gap-3 pt-1">
                             <PlayerAvatar name={p.name} size="xs" />
                             <span className="font-bold text-xs flex-1 truncate">{p.name}</span>
-                            <span className="text-[10px] font-black text-muted-foreground">{p.matches} match{p.matches > 1 ? "es" : ""}</span>
+                            <span className="text-xs font-black text-muted-foreground">{p.matches} match{p.matches > 1 ? "es" : ""}</span>
                             <span className={cn(
-                              "text-[10px] font-black px-2 py-0.5 rounded-full",
+                              "text-xs font-black px-2 py-0.5 rounded-full",
                               p.fine > 0 ? "bg-ludu-red text-white" : "bg-ludu-green/10 text-ludu-green"
                             )}>
                               {p.fine} ৳
@@ -948,7 +949,7 @@ function Dashboard() {
                 No expenses recorded this period ☕
               </div>
             ) : (
-              <div className="rounded-3xl bg-card p-6 shadow-sm border-2 border-muted space-y-4">
+              <div className="rounded-3xl bg-card p-6 shadow-sm border border-border space-y-4">
                 <div className="flex justify-between items-center">
                   <span className="text-sm font-bold text-muted-foreground">Expense Entries</span>
                   <span className="font-black text-foreground">{expenseSummary.entryCount}</span>
@@ -962,7 +963,7 @@ function Dashboard() {
                   <span className="font-black text-ludu-blue">{Math.round(expenseSummary.avgSpend)} ৳</span>
                 </div>
                 <div className="pt-4 space-y-3">
-                  <h3 className="text-[10px] font-black text-muted-foreground uppercase tracking-widest px-1">Recent Expenses</h3>
+                  <h3 className="text-xs font-black text-muted-foreground uppercase tracking-wide px-1">Recent Expenses</h3>
                   <div className="space-y-2">
                     {filteredData.expenses
                       .sort((a, b) => new Date(b.expense_date).getTime() - new Date(a.expense_date).getTime())
@@ -971,12 +972,12 @@ function Dashboard() {
                         <div key={idx} className="bg-muted/20 rounded-2xl p-3 flex justify-between items-center">
                           <div className="flex flex-col">
                             <span className="text-xs font-black">{exp.amount} ৳</span>
-                            <span className="text-[10px] font-bold text-muted-foreground">
+                            <span className="text-xs font-bold text-muted-foreground">
                               {format(parseISO(exp.expense_date), "MMM d")} 
                               {exp.created_by_name ? ` • By ${exp.created_by_name}` : ''}
                             </span>
                           </div>
-                          {exp.note && <span className="text-[9px] font-medium text-muted-foreground italic truncate max-w-[100px]">{exp.note}</span>}
+                          {exp.note && <span className="text-[11px] font-medium text-muted-foreground italic truncate max-w-[100px]">{exp.note}</span>}
                         </div>
                       ))}
                   </div>
@@ -998,7 +999,7 @@ function Dashboard() {
                 <HandCoins className="h-5 w-5 text-ludu-red" />
                 <div className="flex flex-col">
                   <h2 className="text-xl font-black text-foreground">Due & Payment</h2>
-                  <p className="text-[10px] font-black text-muted-foreground uppercase tracking-wider">All-Time Hisab</p>
+                  <p className="text-xs font-black text-muted-foreground uppercase tracking-wider">All-Time Hisab</p>
                 </div>
               </div>
               <Link
@@ -1011,17 +1012,17 @@ function Dashboard() {
             </div>
 
             <div className="grid grid-cols-3 gap-3">
-              <div className="rounded-3xl bg-card p-4 border-2 border-muted card-shadow text-center">
+              <div className="rounded-3xl bg-card p-4 border border-border card-shadow text-center">
                 <p className="text-lg font-black text-foreground">{dueTotals.totalFine} ৳</p>
-                <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">Total Fine</p>
+                <p className="text-xs font-black text-muted-foreground uppercase tracking-wide">Total Fine</p>
               </div>
-              <div className="rounded-3xl bg-card p-4 border-2 border-ludu-green/20 card-shadow text-center">
+              <div className="rounded-3xl bg-card p-4 border border-ludu-green/20 card-shadow text-center">
                 <p className="text-lg font-black text-ludu-green">{dueTotals.totalPaid} ৳</p>
-                <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">Total Paid</p>
+                <p className="text-xs font-black text-muted-foreground uppercase tracking-wide">Total Paid</p>
               </div>
-              <div className="rounded-3xl bg-card p-4 border-2 border-ludu-red/20 card-shadow text-center">
+              <div className="rounded-3xl bg-card p-4 border border-ludu-red/20 card-shadow text-center">
                 <p className="text-lg font-black text-ludu-red">{dueTotals.totalDue} ৳</p>
-                <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">Total Due</p>
+                <p className="text-xs font-black text-muted-foreground uppercase tracking-wide">Total Due</p>
               </div>
             </div>
             {(() => {
@@ -1030,13 +1031,13 @@ function Dashboard() {
               const advN = dues.filter(d => d.due < 0).length;
               const total = Math.max(dues.length, 1);
               return (
-                <div className="rounded-3xl bg-card p-4 border-2 border-muted card-shadow space-y-2">
+                <div className="rounded-3xl bg-card p-4 border border-border card-shadow space-y-2">
                   <div className="flex h-2.5 w-full overflow-hidden rounded-full bg-muted/30">
                     <div className="bg-ludu-red" style={{ width: `${(dueN / total) * 100}%` }} />
                     <div className="bg-ludu-green" style={{ width: `${(clearN / total) * 100}%` }} />
                     <div className="bg-ludu-blue" style={{ width: `${(advN / total) * 100}%` }} />
                   </div>
-                  <div className="flex justify-between text-[10px] font-black uppercase tracking-widest">
+                  <div className="flex justify-between text-xs font-black uppercase tracking-wide">
                     <span className="text-ludu-red">● Due {dueN}</span>
                     <span className="text-ludu-green">● Clear {clearN}</span>
                     <span className="text-ludu-blue">● Advance {advN}</span>
@@ -1045,8 +1046,8 @@ function Dashboard() {
               );
             })()}
             {dueTotals.totalAdvance > 0 && (
-              <div className="rounded-3xl bg-card p-4 border-2 border-ludu-blue/20 card-shadow flex items-center justify-between">
-                <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">Total Advance (auto-deducts from future fines)</p>
+              <div className="rounded-3xl bg-card p-4 border border-ludu-blue/20 card-shadow flex items-center justify-between">
+                <p className="text-xs font-black text-muted-foreground uppercase tracking-wide">Total Advance (auto-deducts from future fines)</p>
                 <p className="text-lg font-black text-ludu-blue">{dueTotals.totalAdvance} ৳</p>
               </div>
             )}
@@ -1055,7 +1056,7 @@ function Dashboard() {
               {dues.map(player => {
                 const open = expandedDueId === player.id;
                 return (
-                  <div key={player.id} className="rounded-3xl bg-card border-2 border-muted card-shadow overflow-hidden">
+                  <div key={player.id} className="rounded-3xl bg-card border border-border card-shadow overflow-hidden">
                     <button
                       onClick={() => setExpandedDueId(open ? null : player.id)}
                       className="w-full flex items-center gap-3 p-4 text-left active-scale"
@@ -1063,18 +1064,18 @@ function Dashboard() {
                       <PlayerAvatar name={player.name} size="sm" />
                       <div className="flex-1 min-w-0">
                         <p className="font-black text-base text-foreground truncate">{player.name}</p>
-                        <p className="text-[9px] font-black text-muted-foreground uppercase tracking-widest">
+                        <p className="text-[11px] font-black text-muted-foreground uppercase tracking-wide">
                           Fine {player.totalFine} ৳ · Paid {player.totalPaid} ৳
                         </p>
                       </div>
                       {player.due > 0 ? (
                         <span className="text-sm font-black text-ludu-red">{player.due} ৳</span>
                       ) : player.due < 0 ? (
-                        <span className="text-[9px] font-black bg-ludu-blue/10 text-ludu-blue px-2 py-1 rounded-full uppercase tracking-widest">
+                        <span className="text-[11px] font-black bg-ludu-blue/10 text-ludu-blue px-2 py-1 rounded-full uppercase tracking-wide">
                           Advance {-player.due} ৳
                         </span>
                       ) : (
-                        <span className="text-[9px] font-black bg-ludu-green/10 text-ludu-green px-2 py-1 rounded-full uppercase tracking-widest">
+                        <span className="text-[11px] font-black bg-ludu-green/10 text-ludu-green px-2 py-1 rounded-full uppercase tracking-wide">
                           Clear
                         </span>
                       )}
@@ -1092,12 +1093,12 @@ function Dashboard() {
                                 {format(parseISO(row.date), "MMM d")}
                               </span>
                               <span className={cn(
-                                "font-black px-2 py-0.5 rounded-full text-[9px] uppercase tracking-widest",
+                                "font-black px-2 py-0.5 rounded-full text-[11px] uppercase tracking-wide",
                                 row.type === "fine" ? "bg-ludu-red/10 text-ludu-red" : "bg-ludu-green/10 text-ludu-green"
                               )}>
                                 {row.type === "fine" ? "Fine" : "Paid"} {row.amount} ৳
                               </span>
-                              <span className="flex-1 truncate text-[10px] font-bold text-muted-foreground/70">{row.note || ""}</span>
+                              <span className="flex-1 truncate text-xs font-bold text-muted-foreground/70">{row.note || ""}</span>
                               <span className="font-black text-foreground">{row.runningDue < 0 ? `Advance ${-row.runningDue}` : `Due ${row.runningDue}`} ৳</span>
                             </div>
                           ))
@@ -1132,9 +1133,9 @@ function Dashboard() {
             </div>
 
             {/* Win Rate Trend Chart */}
-            <div className="rounded-3xl bg-card p-6 card-shadow border-2 border-muted">
-              <h3 className="text-xs font-black text-muted-foreground uppercase tracking-widest mb-6">1st Place Wins (Count)</h3>
-              <div className="h-[200px] w-full" data-no-swipe>
+            <div className="rounded-3xl bg-card p-6 card-shadow border border-border">
+              <h3 className="text-xs font-black text-muted-foreground uppercase tracking-wide mb-6">1st Place Wins (Count)</h3>
+              <div className="h-[220px] w-full" data-no-swipe>
                 {matches.length === 0 ? (
                   <div className="flex h-full flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-muted">
                     <img src={brandLogo.url} alt="" className="h-16 w-16 object-contain opacity-60" />
@@ -1150,14 +1151,14 @@ function Dashboard() {
 
             {/* Head to Head Comparison */}
             <div className="space-y-4">
-              <h3 className="text-xs font-black text-muted-foreground uppercase tracking-widest px-1">Head-to-Head Comparison</h3>
+              <h3 className="text-xs font-black text-muted-foreground uppercase tracking-wide px-1">Head-to-Head Comparison</h3>
               <div className="grid grid-cols-1 gap-4">
                 {h2hComparison && (
-                    <div className="rounded-3xl bg-card p-6 card-shadow border-2 border-muted">
+                    <div className="rounded-3xl bg-card p-6 card-shadow border border-border">
                       {/* Explicit player selectors */}
                       <div className="grid grid-cols-2 gap-3 mb-5">
                         <div className="space-y-1.5">
-                          <label className="text-[9px] font-black text-ludu-gold uppercase tracking-widest px-1">Player 1</label>
+                          <label className="text-[11px] font-black text-ludu-gold uppercase tracking-wide px-1">Player 1</label>
                           <select
                             value={h2hComparison.p1.id}
                             onChange={(e) => {
@@ -1165,7 +1166,7 @@ function Dashboard() {
                               if (id === h2hComparison.p2.id) setComparisonPlayer2Id(h2hComparison.p1.id);
                               setComparisonPlayer1Id(id);
                             }}
-                            className="w-full h-11 px-3 rounded-2xl bg-ludu-gold/10 border-2 border-ludu-gold/40 text-sm font-black text-foreground outline-none appearance-none"
+                            className="w-full h-11 px-3 rounded-2xl bg-ludu-gold/10 border border-ludu-gold/40 text-sm font-black text-foreground outline-none appearance-none"
                           >
                             {players.map(p => (
                               <option key={p.id} value={p.id}>{p.name}</option>
@@ -1173,7 +1174,7 @@ function Dashboard() {
                           </select>
                         </div>
                         <div className="space-y-1.5">
-                          <label className="text-[9px] font-black text-ludu-blue uppercase tracking-widest px-1">Player 2</label>
+                          <label className="text-[11px] font-black text-ludu-blue uppercase tracking-wide px-1">Player 2</label>
                           <select
                             value={h2hComparison.p2.id}
                             onChange={(e) => {
@@ -1181,7 +1182,7 @@ function Dashboard() {
                               if (id === h2hComparison.p1.id) setComparisonPlayer1Id(h2hComparison.p2.id);
                               setComparisonPlayer2Id(id);
                             }}
-                            className="w-full h-11 px-3 rounded-2xl bg-ludu-blue/10 border-2 border-ludu-blue/40 text-sm font-black text-foreground outline-none appearance-none"
+                            className="w-full h-11 px-3 rounded-2xl bg-ludu-blue/10 border border-ludu-blue/40 text-sm font-black text-foreground outline-none appearance-none"
                           >
                             {players.map(p => (
                               <option key={p.id} value={p.id}>{p.name}</option>
@@ -1195,7 +1196,7 @@ function Dashboard() {
                           <PlayerAvatar name={h2hComparison.p1.name} size="md" className="ring-2 ring-ludu-gold ring-offset-2" />
                           <div className="flex flex-col">
                             <p className="font-black text-xs">{h2hComparison.p1.name}</p>
-                            <span className="text-[10px] font-black text-muted-foreground uppercase">{h2hComparison.p1Stats.matches} Matches</span>
+                            <span className="text-xs font-black text-muted-foreground uppercase">{h2hComparison.p1Stats.matches} Matches</span>
                           </div>
                         </div>
 
@@ -1207,7 +1208,7 @@ function Dashboard() {
                           <PlayerAvatar name={h2hComparison.p2.name} size="md" className="ring-2 ring-ludu-blue ring-offset-2" />
                           <div className="flex flex-col">
                             <p className="font-black text-xs">{h2hComparison.p2.name}</p>
-                            <span className="text-[10px] font-black text-muted-foreground uppercase">{h2hComparison.p2Stats.matches} Matches</span>
+                            <span className="text-xs font-black text-muted-foreground uppercase">{h2hComparison.p2Stats.matches} Matches</span>
                           </div>
                         </div>
                       </div>
@@ -1215,7 +1216,7 @@ function Dashboard() {
 
                       <div className="space-y-6">
                         <div className="space-y-2">
-                          <div className="flex justify-between text-[10px] font-black uppercase tracking-widest text-muted-foreground px-1">
+                          <div className="flex justify-between text-xs font-black uppercase tracking-wide text-muted-foreground px-1">
                             <span>{h2hComparison.p1Wins} Wins</span>
                             <span>{h2hComparison.p2Wins} Wins</span>
                           </div>
@@ -1229,7 +1230,7 @@ function Dashboard() {
                               style={{ width: `${h2hComparison.commonCount > 0 ? (h2hComparison.p2Wins / h2hComparison.commonCount) * 100 : 50}%` }}
                             />
                           </div>
-                          <p className="text-center text-[10px] font-bold text-muted-foreground pt-1">
+                          <p className="text-center text-xs font-bold text-muted-foreground pt-1">
                             Out of {h2hComparison.commonCount} common matches
                           </p>
                         </div>
@@ -1251,7 +1252,7 @@ function Dashboard() {
                               )}>
                                 {row.v1}
                               </span>
-                              <span className="text-[9px] font-black text-muted-foreground uppercase tracking-widest text-center flex-1">
+                              <span className="text-[11px] font-black text-muted-foreground uppercase tracking-wide text-center flex-1">
                                 {row.icon} {row.label}
                               </span>
                               <span className="w-14 text-center text-sm font-black text-ludu-blue">
@@ -1269,7 +1270,7 @@ function Dashboard() {
             {/* Player Ranking Section — controlled by SHOW_PLAYER_RANKING */}
             {SHOW_PLAYER_RANKING && (
             <div className="space-y-4">
-              <h3 className="text-xs font-black text-muted-foreground uppercase tracking-widest px-1">Player Ranking</h3>
+              <h3 className="text-xs font-black text-muted-foreground uppercase tracking-wide px-1">Player Ranking</h3>
 
               {/* Podium */}
               {bestPlayer && (() => {
@@ -1281,9 +1282,9 @@ function Dashboard() {
                   { h: "h-12", ring: "ring-ludu-red/60", bg: "from-ludu-red/25 to-ludu-red/5", medal: "🥉" },
                 ];
                 return (
-                  <Card className="border-2 border-ludu-gold/30 bg-gradient-to-b from-ludu-gold/10 to-transparent card-shadow overflow-hidden">
-                    <CardContent className="p-5">
-                      <p className="text-center text-[10px] font-black text-ludu-gold uppercase tracking-widest mb-4">
+                  <Card className="border border-ludu-gold/30 bg-gradient-to-b from-ludu-gold/10 to-transparent card-shadow overflow-hidden">
+                    <CardContent className="px-4 pb-0 pt-6">
+                      <p className="text-center text-xs font-black text-ludu-gold uppercase tracking-wide mb-4">
                         {selectedDate ? "Best of the Day" : selectedMonth === "All-Time" ? "Best Players (All Time)" : `Best of ${selectedMonth}`}
                       </p>
                       <div className="grid grid-cols-3 items-end gap-2">
@@ -1293,8 +1294,8 @@ function Dashboard() {
                               <>
                                 <span className="text-lg">{st.medal}</span>
                                 <PlayerAvatar name={p.name} size={i === 1 ? "lg" : "md"} className={cn("ring-4 ring-offset-2 ring-offset-card", st.ring)} />
-                                <p className="text-xs font-black truncate max-w-full">{p.name}</p>
-                                <p className="text-[10px] font-black text-ludu-gold">{p.avgPoints.toFixed(2)} pts</p>
+                                <p className="text-sm font-black truncate max-w-full">{p.name}</p>
+                                <p className="text-xs font-black text-ludu-gold">{p.avgPoints.toFixed(2)} pts</p>
                                 <div className={cn("w-full rounded-t-2xl bg-gradient-to-b flex items-start justify-center pt-1.5", st.h, st.bg)}>
                                   <span className="text-sm font-black text-foreground/80">{p.rank}</span>
                                 </div>
@@ -1311,34 +1312,34 @@ function Dashboard() {
               })()}
 
               {/* Ranking List */}
-              <Card className="border-2 border-muted/50 card-shadow overflow-hidden">
+              <Card className="border border-border/50 card-shadow overflow-hidden">
                 <CardContent className="p-3 space-y-2">
                   {playerRankings.map(r => (
                     <div
                       key={r.id}
                       className={cn(
                         "flex items-center gap-3 p-2.5 rounded-2xl",
-                        r.rank === 1 && r.eligible ? "bg-ludu-gold/10 ring-1 ring-ludu-gold/30" : r.eligible ? "bg-muted/20" : "bg-muted/10 opacity-70"
+                        r.rank === 1 && r.eligible ? "bg-ludu-gold/10 ring-1 ring-ludu-gold/30" : r.eligible ? "bg-muted/20" : "bg-muted/10"
                       )}
                     >
                       <span className={cn(
                         "w-7 h-7 rounded-full flex items-center justify-center text-xs font-black shrink-0",
-                        r.rank === 1 && r.eligible ? "bg-ludu-gold text-white" : r.eligible ? "bg-muted text-muted-foreground" : "bg-muted/50 text-muted-foreground/60"
+                        r.rank === 1 && r.eligible ? "bg-ludu-gold text-primary-foreground" : r.eligible ? "bg-muted text-muted-foreground" : "bg-muted/50 text-muted-foreground/60"
                       )}>
                         {r.eligible ? r.rank : "–"}
                       </span>
                       <PlayerAvatar name={r.name} size="sm" />
                       <div className="flex-1 min-w-0">
-                        <p className="text-sm font-black truncate flex items-center gap-1.5">
+                        <p className="text-sm font-black flex flex-wrap items-center gap-1.5">
                           {r.name}
                           {r.rank === 1 && r.eligible && <span>👑</span>}
                           {!r.eligible && (
-                            <span className="text-[10px] font-black px-1.5 py-0.5 rounded-full bg-muted text-muted-foreground uppercase tracking-wider">
+                            <span className="text-xs font-black px-1.5 py-0.5 rounded-full bg-muted text-muted-foreground uppercase tracking-wider">
                               {r.isIrregular ? "অনিয়মিত" : r.requiredMatches - r.matches > 0 ? `আরও ${r.requiredMatches - r.matches} ম্যাচ` : "কম ম্যাচ"}
                             </span>
                           )}
                         </p>
-                        <p className="text-[9px] font-bold text-muted-foreground">
+                        <p className="text-[11px] font-bold text-muted-foreground">
                           {r.matches} matches • 🥇{r.first} 🥈{r.second} 🥉{r.third} 4️⃣{r.fourth}
                         </p>
                         {!r.eligible && !r.isIrregular && r.requiredMatches > 0 && (
@@ -1349,7 +1350,7 @@ function Dashboard() {
                                 style={{ width: `${Math.min(100, (r.matches / r.requiredMatches) * 100)}%` }}
                               />
                             </div>
-                            <span className="text-[9px] font-black text-muted-foreground shrink-0">{r.matches}/{r.requiredMatches}</span>
+                            <span className="text-[11px] font-black text-muted-foreground shrink-0">{r.matches}/{r.requiredMatches}</span>
                           </div>
                         )}
                       </div>
@@ -1357,10 +1358,10 @@ function Dashboard() {
                         {r.eligible ? (
                           <>
                             <p className="text-sm font-black text-ludu-gold">{r.avgPoints.toFixed(2)}</p>
-                            <p className="text-[10px] font-black text-muted-foreground uppercase tracking-wider">avg pts</p>
+                            <p className="text-xs font-black text-muted-foreground uppercase tracking-wider">avg pts</p>
                           </>
                         ) : (
-                          <p className="text-[9px] font-black text-muted-foreground/60">স্কোর বাকি</p>
+                          <p className="text-[11px] font-black text-muted-foreground/60">স্কোর বাকি</p>
                         )}
                       </div>
                     </div>
@@ -1375,9 +1376,9 @@ function Dashboard() {
               </Card>
 
               {/* How it works (collapsible) */}
-              <details className="group rounded-3xl border-2 border-muted/50 bg-card card-shadow overflow-hidden">
+              <details className="group rounded-3xl border border-border/50 bg-card card-shadow overflow-hidden">
                 <summary className="flex cursor-pointer list-none items-center justify-between p-4 [&::-webkit-details-marker]:hidden">
-                  <span className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">কিভাবে হিসাব হয়</span>
+                  <span className="text-xs font-black text-muted-foreground uppercase tracking-wide">কিভাবে হিসাব হয়</span>
                   <ChevronDown className="h-4 w-4 text-muted-foreground transition-transform group-open:rotate-180" />
                 </summary>
                 <div className="px-4 pb-4 space-y-2">
@@ -1389,7 +1390,7 @@ function Dashboard() {
                       </div>
                     ))}
                   </div>
-                  <p className="text-[10px] font-bold text-muted-foreground leading-relaxed">
+                  <p className="text-xs font-bold text-muted-foreground leading-relaxed">
                     Score = মোট পয়েন্ট ÷ মোট ম্যাচ। Best Player ক্রাউন ও স্কোর পেতে পর্যাপ্ত ম্যাচ খেলতে হবে — কম খেললে নাম তালিকার নিচে থাকবে, স্কোর দেখাবে না। প্রতি মাসের ১ তারিখ থেকে হিসাব নতুন করে শুরু হয় — মাস ফিল্টার বদলে সেই মাসের best দেখুন।
                   </p>
                 </div>

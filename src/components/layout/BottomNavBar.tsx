@@ -30,12 +30,12 @@ export function BottomNavBar() {
         key={item.label}
         to={item.to}
         className={cn(
-          "flex flex-col items-center justify-center gap-1 text-muted-foreground/60 transition-all hover:text-ludu-gold active-scale min-w-[60px] relative",
+          "flex flex-col items-center justify-center gap-1 text-muted-foreground transition-all hover:text-ludu-gold active-scale min-w-[60px] relative",
           isActive ? "text-ludu-gold" : ""
         )}
       >
         <item.icon className={cn("h-6 w-6 transition-transform", isActive ? "scale-110" : "")} />
-        <span className={cn("text-[10px] font-black uppercase tracking-tighter", isActive ? "opacity-100" : "opacity-60")}>
+        <span className={cn("text-[11px] font-bold", isActive ? "opacity-100" : "opacity-90")}>
           {item.label}
         </span>
         {isActive && (
@@ -71,9 +71,9 @@ export function BottomNavBar() {
                   key={a.label}
                   to={a.to}
                   onClick={() => setOpen(false)}
-                  className="flex w-24 flex-col items-center gap-2 rounded-3xl bg-card p-3 card-shadow border-2 border-muted active-scale"
+                  className="flex w-24 flex-col items-center gap-2 rounded-3xl bg-card p-3 card-shadow border border-border active-scale"
                 >
-                  <span className={cn("flex h-11 w-11 items-center justify-center rounded-2xl text-white", a.color)}>
+                  <span className={cn("flex h-11 w-11 items-center justify-center rounded-2xl text-primary-foreground", a.color)}>
                     <a.icon className="h-5 w-5" />
                   </span>
                   <span className="text-[10px] font-black uppercase tracking-tight text-foreground">{a.label}</span>
@@ -85,7 +85,7 @@ export function BottomNavBar() {
       </AnimatePresence>
 
       <nav className="fixed bottom-0 left-0 z-50 w-full glass-nav pb-[var(--sab)]">
-        <div className="mx-auto flex h-16 max-w-md items-center justify-around px-2">
+        <div className="mx-auto flex h-[4.5rem] max-w-md items-center justify-around px-2">
           {leftItems.map(renderItem)}
           <button
             aria-label="Add"

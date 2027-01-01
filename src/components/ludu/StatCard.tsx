@@ -37,31 +37,31 @@ export function StatCard({ label, value, icon, className, subValue, trend, varia
   return (
     <motion.div
       whileTap={{ scale: 0.98 }}
-      className="w-full"
+      className="h-full w-full"
     >
       <Card className={cn(
-        "overflow-hidden border-2 card-shadow transition-all group active-scale inner-glow",
+        "h-full overflow-hidden border card-shadow inner-glow",
         variantStyles[variant],
         className
       )}>
-        <CardContent className="flex flex-col items-center justify-center p-5 text-center relative">
+        <CardContent className="relative flex h-full flex-col items-start p-4 text-left">
           {icon && (
             <div className={cn(
-              "mb-1 flex items-center justify-center transition-transform group-hover:scale-110",
+              "mb-3 flex h-8 w-8 items-center justify-center rounded-xl bg-background/40",
               textColors[variant]
             )}>
               {icon}
             </div>
           )}
-          <div className="flex flex-col items-center">
-            <div className="text-2xl font-black text-foreground tracking-tight"><AnimatedNumber value={value} /></div>
+          <div className="flex flex-col items-start">
+            <div className="text-[26px] font-black tabular-nums text-foreground leading-tight tracking-tight"><AnimatedNumber value={value} /></div>
             {subValue && (
-              <div className="text-[10px] font-black text-muted-foreground -mt-1 mb-1">
+              <div className="mt-1 text-[11px] font-medium text-muted-foreground">
                 {subValue}
               </div>
             )}
           </div>
-          <div className="mt-0.5 text-[10px] font-black text-muted-foreground uppercase tracking-[0.15em] opacity-80">
+          <div className="mt-2 text-xs font-bold leading-snug text-muted-foreground">
             {label}
           </div>
           {trend && (

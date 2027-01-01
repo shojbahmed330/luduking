@@ -80,6 +80,10 @@
   /* Text on the gold brand header */
   --on-gold: oklch(0.24 0.05 70);
 
+  --chart-5: oklch(0.73 0.17 300);
+  --chart-6: oklch(0.77 0.15 345);
+  --shadow-chart: 0 8px 24px oklch(0 0 0 / 25%);
+
   --font-baloo: "Baloo 2", cursive;
 
   /* Safe Area Variables */
@@ -200,6 +204,22 @@ button, [role="button"], a {
   body {
     background-color: var(--color-background);
     color: var(--color-foreground);
+  }
+}
+
+/* Small refinements keep the original dark and gold identity. */
+.fund-panel {
+  background: radial-gradient(ellipse at top right, color-mix(in oklab, var(--ludu-gold) 22%, transparent), transparent 70%), var(--card);
+}
+
+.dashboard-polish .card-shadow {
+  box-shadow: 0 6px 18px -8px oklch(0 0 0 / 35%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dashboard-polish *, .dashboard-polish *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
   }
 }
 
