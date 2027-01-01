@@ -5,7 +5,7 @@
 - [x] Verify existing November matches, fines, dues and ranking without modifying records.
 
 ## Done
-- [x] Ranking 30% participation
+- [x] Ranking 40% participation
 - [x] Podium, progress bars, collapsible how-it-works
 - [x] Sticky tabs, prev/next month arrows, center "+" add menu
 - [x] Due status summary bar
@@ -25,3 +25,7 @@
 - [x] Avoid duplicate loads, fetch long lists faster, and keep complete data while navigating.
 - [x] Index result lookups and render long match lists in scroll-triggered batches.
 - [x] Verify tab speed, scrolling, totals and return navigation in the running app.
+- [x] Load every page of long lists in one parallel round using remembered list sizes; header reads the saved session locally.
+
+## Design refresh (waiting on owner's choice of direction)
+- [ ] Apply the design plan the owner approves.

@@ -51,3 +51,25 @@ test("a failure in the parallel pages never returns a partial ledger", async () 
   expect(result.data).toBeNull();
   expect(result.error).toBe(error);
 });
+
+test("a known list size is read in one parallel round, and growth past it is still complete", async () => {
+  const rows = Array.from({ length: 3400 }, (_, id) => ({ id }));
+  let running = 0;
+  let mostAtOnce = 0;
+  let rounds = 0;
+  const read = async (from, to) => {
+    if (running === 0) rounds += 1;
+    running += 1;
+    mostAtOnce = Math.max(mostAtOnce, running);
+    await new Promise((resolve) => setTimeout(resolve, 1));
+    running -= 1;
+    return { data: rows.slice(from, to + 1), error: null };
+  };
+  const known = await fetchAllRows(read, { expectedRows: 3400 });
+  expect(known.data).toEqual(rows);
+  expect(rounds).toBe(1);
+  expect(mostAtOnce).toBe(7);
+
+  const grown = await fetchAllRows(read, { expectedRows: 900 });
+  expect(grown.data).toEqual(rows);
+});
