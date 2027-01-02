@@ -11,22 +11,22 @@ interface PositionBadgeProps {
 const positionConfig = {
   1: {
     label: "Ludu King",
-    color: "bg-ludu-gold text-white",
+    color: "bg-ludu-gold/15 text-ludu-gold",
     icon: "🥇",
   },
   2: {
     label: "Ludu Prince",
-    color: "bg-ludu-green text-white",
+    color: "bg-ludu-green/15 text-ludu-green",
     icon: "🥈",
   },
   3: {
     label: "Chaa Sponsor",
-    color: "bg-ludu-blue text-white",
+    color: "bg-ludu-blue/15 text-ludu-blue",
     icon: "🥉",
   },
   4: {
     label: "Nasta Sponsor",
-    color: "bg-ludu-red text-white",
+    color: "bg-ludu-red/15 text-ludu-red",
     icon: "4️⃣",
   },
 };

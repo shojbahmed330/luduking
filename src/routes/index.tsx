@@ -727,14 +727,6 @@ function Dashboard() {
                                   </span>
                                 )}
                               </div>
-                                <PlayerAvatar name={player?.name || "???"} size="xs" />
-                                <span className="font-bold text-xs flex-1 truncate">{player?.name}</span>
-                                {result.fine_amount > 0 && (
-                                  <span className="text-[11px] font-black bg-ludu-red text-white px-2 py-0.5 rounded-full uppercase tracking-wider shadow-sm shadow-ludu-red/20">
-                                    {result.fine_amount} ৳
-                                  </span>
-                                )}
-                              </div>
                             );
                           })}
                       </div>
@@ -789,21 +781,21 @@ function Dashboard() {
                       </div>
                     </div>
                     
-                    <div className="grid grid-cols-4 gap-2 pt-2 border-t border-muted/50">
+                    <div className="grid grid-cols-2 gap-3 pt-3 border-t border-border">
                       <div className="flex flex-col items-center gap-1">
-                        <PositionBadge position={1} />
+                        <PositionBadge position={1} className="px-2 text-[11px]" />
                         <span className="text-sm font-black text-foreground">{player.counts[1] || 0}</span>
                       </div>
                       <div className="flex flex-col items-center gap-1">
-                        <PositionBadge position={2} />
+                        <PositionBadge position={2} className="px-2 text-[11px]" />
                         <span className="text-sm font-black text-foreground">{player.counts[2] || 0}</span>
                       </div>
                       <div className="flex flex-col items-center gap-1">
-                        <PositionBadge position={3} />
+                        <PositionBadge position={3} className="px-2 text-[11px]" />
                         <span className="text-sm font-black text-foreground">{player.counts[3] || 0}</span>
                       </div>
                       <div className="flex flex-col items-center gap-1">
-                        <PositionBadge position={4} />
+                        <PositionBadge position={4} className="px-2 text-[11px]" />
                         <span className="text-sm font-black text-foreground">{player.counts[4] || 0}</span>
                       </div>
                     </div>

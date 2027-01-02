@@ -12,7 +12,7 @@ export default function WinsChart({
 }) {
   return (
     <ResponsiveContainer width="100%" height="100%">
-      <LineChart data={data} margin={{ top: 8, right: 12, bottom: 8, left: -20 }}>
+      <LineChart data={data} aria-label="First place wins chart" margin={{ top: 8, right: 12, bottom: 8, left: -20 }}>
         <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--border)" />
         <XAxis
           dataKey="name"
@@ -38,7 +38,7 @@ export default function WinsChart({
             stroke={COLORS[idx % COLORS.length] ?? "var(--ludu-gold)"}
             strokeWidth={3}
             dot={{ r: 3, strokeWidth: 2, fill: "var(--card)" }}
-            animationDuration={300}
+            isAnimationActive={false}
             activeDot={{ r: 6, strokeWidth: 0 }}
           />
         ))}

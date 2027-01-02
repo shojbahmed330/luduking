@@ -28,5 +28,5 @@
 - [x] Load every page of long lists in one parallel round using remembered list sizes; header reads the saved session locally.
 
 ## Design polish — dark + gold retained
-- [ ] Refine dashboard cards, tabs, ranking readability and chart styling without changing calculations.
-- [ ] Check desktop and mobile screens, tab navigation and existing tests.
+- [x] Refine dashboard cards, tabs, ranking readability and chart styling without changing calculations.
+- [x] Check desktop and mobile screens, tab navigation and existing tests.
